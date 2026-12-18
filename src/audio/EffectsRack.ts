@@ -16,6 +16,8 @@ export class EffectsRack {
   private readonly dryGain: GainNode;
   private readonly masterGain: GainNode;
   private readonly compressor: DynamicsCompressorNode;
+  private readonly analyser: AnalyserNode;
+  private readonly meterBuffer: Float32Array<ArrayBuffer>;
 
   constructor(ctx: AudioContext) {
     this.ctx = ctx;
@@ -65,7 +67,7 @@ export class EffectsRack {
     this.dryGain = this.ctx.createGain();
     this.dryGain.gain.value = 0.9;
 
-    // Master & Compressor
+    // Master, Compressor & VU Analyser
     this.masterGain = this.ctx.createGain();
     this.compressor = this.ctx.createDynamicsCompressor();
     this.compressor.threshold.value = -10;
@@ -73,6 +75,11 @@ export class EffectsRack {
     this.compressor.ratio.value = 6;
     this.compressor.attack.value = 0.003;
     this.compressor.release.value = 0.15;
+
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 256;
+    this.analyser.smoothingTimeConstant = 0.6;
+    this.meterBuffer = new Float32Array(new ArrayBuffer(this.analyser.fftSize * 4));
 
     // Connect Amp Chain
     this.inputBus.connect(this.preDrive);
@@ -96,7 +103,26 @@ export class EffectsRack {
     this.reverbMix.connect(this.masterGain);
 
     this.masterGain.connect(this.compressor);
-    this.compressor.connect(this.ctx.destination);
+    this.compressor.connect(this.analyser);
+    this.analyser.connect(this.ctx.destination);
+  }
+
+  /**
+   * Returns instantaneous RMS signal level (0..1+) for the analog VU meter
+   */
+  public getOutputLevel(): number {
+    this.analyser.getFloatTimeDomainData(this.meterBuffer);
+    let sumSquares = 0;
+    let peak = 0;
+    const len = this.meterBuffer.length;
+    for (let i = 0; i < len; i++) {
+      const sample = this.meterBuffer[i];
+      sumSquares += sample * sample;
+      const abs = Math.abs(sample);
+      if (abs > peak) peak = abs;
+    }
+    const rms = Math.sqrt(sumSquares / len);
+    return rms * 0.72 + peak * 0.28;
   }
 
   /**
@@ -111,7 +137,6 @@ export class EffectsRack {
       let lp = 0;
       for (let i = 0; i < length; i++) {
         const n = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
-        // Gentle lowpass damping on tail
         lp = lp * 0.65 + n * 0.35;
         data[i] = lp;
       }
@@ -145,7 +170,6 @@ export class EffectsRack {
     // Drive / Gain
     const driveAmount = params.isAcoustic ? 0 : params.gain;
     this.shaper.curve = this.makeDistortionCurve(driveAmount);
-    // Compensate volume as drive increases
     const pre = params.isAcoustic ? 1.0 : 1.0 + (driveAmount / 100) * 3.2;
     this.preDrive.gain.setTargetAtTime(pre, now, 0.02);
 

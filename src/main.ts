@@ -2,11 +2,24 @@ import './style.css';
 import { AudioEngine } from './audio/AudioEngine';
 import { Looper } from './audio/Looper';
 import { Metronome } from './audio/Metronome';
-import { Fretboard, type StudioState } from './ui/Fretboard';
+import { Fretboard, type StudioState, type StudioTheme } from './ui/Fretboard';
 import { KeyBindings } from './ui/KeyBindings';
 import { RackControls } from './ui/RackControls';
 
+function loadInitialTheme(): StudioTheme {
+  try {
+    const saved = localStorage.getItem('studio-guitar-theme');
+    if (saved === 'plexi' || saved === 'silverface' || saved === 'archetype') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage restrictions
+  }
+  return 'plexi'; // Default to Concept 3: British Plexi Gold & Cherry Burst
+}
+
 const state: StudioState = {
+  theme: loadInitialTheme(),
   tuning: 'standard',
   scale: 'none',
   rootNote: 4, // E
@@ -38,8 +51,8 @@ const rackControls = new RackControls(state, audioEngine, metronome, looper, fre
 const keyBindings = new KeyBindings(state, audioEngine, fretboard, rackControls);
 
 audioEngine.setCallbacks({
-  onReady: () => {
-    rackControls.markAudioReady();
+  onPowerChange: (isPowered) => {
+    rackControls.setPowerUI(isPowered);
   },
   onVisualPluck: (stringIdx, fret, midiNote) => {
     fretboard.triggerStringVisual(stringIdx, fret, midiNote);

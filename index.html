@@ -1,177 +1,67 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme="plexi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Studio Guitar — Interactive Web Audio Guitar</title>
+  <title>Studio Guitar — Boutique Amp &amp; Physical Modeling Guitar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
 </head>
-<body class="p-2 sm:p-4 md:p-5 flex flex-col items-center">
+<body class="studio-desk p-2 sm:p-2.5 flex flex-col items-center">
 
-  <!-- Main Studio Container -->
-  <div class="w-full max-w-[1440px] flex flex-col gap-3">
+  <!-- Main Plugin Rack Window -->
+  <div class="w-full max-w-[1420px] flex flex-col gap-2">
 
-    <!-- Top Header & Audio Status Bar -->
-    <header class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl amp-panel">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
-          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
-            STUDIO GUITAR <span class="text-amber-400 font-mono-tech text-xs font-semibold ml-1 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30">KS-AMP PRO</span>
-          </h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Karplus-Strong Physical Modeling • Real-Time Web Audio FX Rack</p>
-        </div>
-      </div>
-
-      <!-- Active Note / Chord Display -->
-      <div class="flex items-center gap-3 bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-1.5 shadow-inner">
-        <div class="flex flex-col">
-          <span class="text-[9px] uppercase tracking-wider text-slate-500 font-semibold">Last Note / Chord</span>
-          <span id="activeReadout" class="font-mono-tech text-sm sm:text-base font-bold text-amber-400 min-w-[90px]">READY</span>
-        </div>
-        <div class="h-6 w-px bg-slate-800"></div>
-        <div class="flex items-center gap-1.5">
-          <span id="audioLed" class="led"></span>
-          <span id="audioStatusText" class="text-[11px] font-mono-tech text-slate-400">AUDIO STANDBY</span>
-        </div>
-      </div>
-
-      <!-- Quick Utility Toggles -->
-      <div class="flex items-center gap-2">
-        <button id="btnKeyHints" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition flex items-center gap-1.5">
-          <span class="led on-cyan" id="ledKeyHints"></span>
-          Key Hints
-        </button>
-        <button id="btnHelp" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
-          ? Guide
-        </button>
-      </div>
-    </header>
-
-    <!-- AMP & FX RACK PANEL -->
-    <section class="amp-panel rounded-xl p-3 sm:p-4 flex flex-col gap-3">
-      <!-- Top Row: Amp Presets + Palm Mute + Master -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
-        <!-- Amp Presets -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mr-1">AMP TONE</span>
-          <button data-preset="clean" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60">
-            <span class="led"></span> Clean
-          </button>
-          <button data-preset="acoustic" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60">
-            <span class="led"></span> Acoustic
-          </button>
-          <button data-preset="crunch" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60">
-            <span class="led"></span> Crunch
-          </button>
-          <button data-preset="metal" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60">
-            <span class="led"></span> High-Gain Metal
-          </button>
-          <button data-preset="lead" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/60">
-            <span class="led"></span> Lead
-          </button>
-        </div>
-
-        <!-- Palm Mute Toggle -->
-        <div class="flex items-center gap-2">
-          <button id="btnPalmMute" class="px-3 py-1.5 rounded-lg text-xs font-bold tracking-wide border border-slate-700 bg-slate-900 text-slate-300 hover:border-red-500/60 transition flex items-center gap-2">
-            <span id="ledPalmMute" class="led"></span>
-            PALM MUTE <span class="text-[10px] font-mono-tech text-slate-500">[M]</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Bottom Row: Knobs / Sliders -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-        <!-- Gain / Drive -->
-        <div class="bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5 flex flex-col gap-1.5">
-          <div class="flex justify-between items-center">
-            <label for="ctrlGain" class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Gain / Drive</label>
-            <span id="valGain" class="font-mono-tech text-xs text-amber-400">20%</span>
-          </div>
-          <input id="ctrlGain" type="range" min="0" max="100" value="20" class="studio-slider" />
-        </div>
-
-        <!-- Tone -->
-        <div class="bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5 flex flex-col gap-1.5">
-          <div class="flex justify-between items-center">
-            <label for="ctrlTone" class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Tone</label>
-            <span id="valTone" class="font-mono-tech text-xs text-amber-400">68%</span>
-          </div>
-          <input id="ctrlTone" type="range" min="0" max="100" value="68" class="studio-slider" />
-        </div>
-
-        <!-- Reverb -->
-        <div class="bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5 flex flex-col gap-1.5">
-          <div class="flex justify-between items-center">
-            <label for="ctrlReverb" class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Reverb</label>
-            <span id="valReverb" class="font-mono-tech text-xs text-amber-400">25%</span>
-          </div>
-          <input id="ctrlReverb" type="range" min="0" max="100" value="25" class="studio-slider" />
-        </div>
-
-        <!-- Delay Time -->
-        <div class="bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5 flex flex-col gap-1.5">
-          <div class="flex justify-between items-center">
-            <label for="ctrlDelayTime" class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Delay Time</label>
-            <span id="valDelayTime" class="font-mono-tech text-xs text-amber-400">320ms</span>
-          </div>
-          <input id="ctrlDelayTime" type="range" min="60" max="750" value="320" class="studio-slider" />
-        </div>
-
-        <!-- Delay Mix -->
-        <div class="bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5 flex flex-col gap-1.5">
-          <div class="flex justify-between items-center">
-            <label for="ctrlDelayMix" class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Delay Mix</label>
-            <span id="valDelayMix" class="font-mono-tech text-xs text-amber-400">12%</span>
-          </div>
-          <input id="ctrlDelayMix" type="range" min="0" max="80" value="12" class="studio-slider" />
-        </div>
-
-        <!-- Master Volume -->
-        <div class="bg-slate-950/60 border border-slate-800/80 rounded-lg p-2.5 flex flex-col gap-1.5">
-          <div class="flex justify-between items-center">
-            <label for="ctrlMaster" class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Master Vol</label>
-            <span id="valMaster" class="font-mono-tech text-xs text-emerald-400">80%</span>
-          </div>
-          <input id="ctrlMaster" type="range" min="0" max="100" value="80" class="studio-slider" />
-        </div>
-      </div>
-    </section>
-
-    <!-- NECK SETTINGS BAR (Tuning, Scale Visualizer, Note Names) -->
-    <section class="amp-panel rounded-xl px-3 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <!-- SLIM PLUGIN HOST TOP TOOLBAR (Skin Switcher, Neck Theory, Tuner Readout) -->
+    <header class="plugin-topbar rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand + 3 Hardware Skins -->
       <div class="flex flex-wrap items-center gap-3">
-        <!-- Tuning Selector -->
-        <div class="flex items-center gap-2">
-          <label for="selTuning" class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Tuning</label>
-          <select id="selTuning" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-200 focus:outline-none focus:border-amber-500">
-            <option value="standard">Standard (E A D G B E)</option>
+        <div class="flex items-center gap-2 pr-2 border-r border-white/10">
+          <span class="plugin-brand-title">STUDIO GUITAR</span>
+        </div>
+
+        <!-- Hardware Finish / Concept Selector (Default: 3 - Plexi Gold) -->
+        <div class="flex items-center gap-1 bg-black/45 p-0.5 rounded border border-white/10" role="group" aria-label="Hardware Finish">
+          <button data-skin="plexi" class="skin-btn is-active" title="Concept 3: British Plexi Gold &amp; Cherry Burst">
+            <span class="skin-swatch swatch-plexi"></span>
+            Plexi Gold
+          </button>
+          <button data-skin="silverface" class="skin-btn" title="Concept 2: Silverface &amp; Sunburst Boutique">
+            <span class="skin-swatch swatch-silver"></span>
+            Silver Boutique
+          </button>
+          <button data-skin="archetype" class="skin-btn" title="Concept 1: Dark Anodized Archetype">
+            <span class="skin-swatch swatch-dark"></span>
+            Dark Archetype
+          </button>
+        </div>
+      </div>
+
+      <!-- Neck Setup: Tuning, Scale, Root, Etched Notes -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <label for="selTuning" class="topbar-label">TUNING</label>
+          <select id="selTuning" class="studio-select">
+            <option value="standard">E Standard (E A D G B E)</option>
             <option value="dropD">Drop D (D A D G B E)</option>
-            <option value="ebStandard">Eb Standard (Eb Ab Db Gb Bb Eb)</option>
-            <option value="dStandard">D Standard (D G C F A D)</option>
-            <option value="dropC">Drop C (C G C F A D)</option>
+            <option value="ebStandard">Eb Standard</option>
+            <option value="dStandard">D Standard</option>
+            <option value="dropC">Drop C</option>
           </select>
         </div>
 
-        <!-- Scale Visualizer -->
-        <div class="flex items-center gap-2">
-          <label for="selScale" class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Scale</label>
-          <select id="selScale" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-200 focus:outline-none focus:border-amber-500">
-            <option value="none">None</option>
+        <div class="flex items-center gap-1.5">
+          <label for="selScale" class="topbar-label">SCALE</label>
+          <select id="selScale" class="studio-select">
+            <option value="none">Off</option>
             <option value="minorPentatonic">Minor Pentatonic</option>
             <option value="naturalMinor">Natural Minor</option>
             <option value="major">Major (Ionian)</option>
             <option value="blues">Blues</option>
             <option value="harmonicMinor">Harmonic Minor</option>
           </select>
-          <select id="selRoot" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono-tech font-bold text-amber-400 focus:outline-none focus:border-amber-500">
+          <select id="selRoot" class="studio-select font-mono-tech font-bold">
             <option value="4">E</option>
             <option value="5">F</option>
             <option value="6">F#</option>
@@ -187,182 +77,304 @@
           </select>
         </div>
 
-        <!-- Show Note Names Toggle -->
-        <button id="btnShowNotes" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 border border-slate-700 text-slate-300 hover:border-amber-500/60 transition flex items-center gap-1.5">
-          <span id="ledShowNotes" class="led"></span>
-          Show Notes
+        <button id="btnShowNotes" class="topbar-btn">
+          <span id="ledShowNotes" class="hw-pin-led"></span>
+          Notes
+        </button>
+
+        <button id="btnClearFrets" class="topbar-btn" title="Reset all strings to open">
+          Open
         </button>
       </div>
 
-      <!-- Clear Fretboard / Open Strings -->
+      <!-- Recessed OLED Voicing Readout & Utility -->
       <div class="flex items-center gap-2">
-        <button id="btnClearFrets" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
-          Reset to Open
+        <div class="oled-readout-box">
+          <span id="audioLed" class="hw-pin-led"></span>
+          <span id="activeReadout" class="font-mono-tech text-xs font-bold tracking-wider min-w-[92px] text-center">READY</span>
+        </div>
+
+        <button id="btnKeyHints" class="topbar-btn">
+          <span id="ledKeyHints" class="hw-pin-led on-warm"></span>
+          Keys
+        </button>
+        <button id="btnHelp" class="topbar-btn">
+          Manual
         </button>
       </div>
-    </section>
+    </header>
 
-    <!-- INTERACTIVE GUITAR NECK + STRUM ZONE -->
-    <section class="amp-panel rounded-xl p-2 sm:p-3 flex flex-col gap-2">
-      <div class="flex flex-col lg:flex-row gap-2 items-stretch">
+    <!-- ======================================================================= -->
+    <!-- BOUTIQUE AMPLIFIER HEAD CABINET                                         -->
+    <!-- ======================================================================= -->
+    <section class="amp-cabinet">
+      <!-- Corner Protectors (visible on Tolex / Plexi cabinet) -->
+      <span class="amp-corner corner-tl" aria-hidden="true"></span>
+      <span class="amp-corner corner-tr" aria-hidden="true"></span>
+      <span class="amp-corner corner-bl" aria-hidden="true"></span>
+      <span class="amp-corner corner-br" aria-hidden="true"></span>
 
-        <!-- Scrollable 15-Fret Neck Container -->
-        <div class="flex-1 overflow-x-auto fretboard-scroll rounded-lg border border-slate-800 bg-slate-950 relative">
-          <div id="fretboardWrapper" class="min-w-[820px] select-none touch-none">
-            <!-- Fretboard Grid generated by TS -->
+      <!-- Walnut Side Cheeks (visible on Silverface Boutique cabinet) -->
+      <span class="amp-wood-cheek cheek-left" aria-hidden="true"></span>
+      <span class="amp-wood-cheek cheek-right" aria-hidden="true"></span>
+
+      <!-- 19-Inch Anodized Rack Ears (visible on Dark Archetype unit) -->
+      <span class="amp-rack-ear ear-left" aria-hidden="true"></span>
+      <span class="amp-rack-ear ear-right" aria-hidden="true"></span>
+
+      <div class="amp-interior">
+        <!-- Woven Speaker Grill Cloth Valance (Plexi & Silverface) -->
+        <div class="amp-grill-valance">
+          <div class="amp-head-badge">
+            <span id="ampModelBadge">CUSTOM PLEXI 100</span>
           </div>
         </div>
 
-        <!-- Dedicated Interactive Strum Zone -->
-        <div class="w-full lg:w-44 shrink-0 rounded-lg border border-slate-700/80 strum-zone-bg flex flex-col justify-between p-2.5 gap-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] uppercase tracking-widest font-bold text-amber-400">STRUM ZONE</span>
-            <span class="text-[9px] font-mono-tech text-slate-500">DRAG ↕</span>
-          </div>
+        <!-- Brushed Metal Amp Control Faceplate -->
+        <div class="amp-faceplate">
+          <span class="panel-screw screw-tl" aria-hidden="true"></span>
+          <span class="panel-screw screw-tr" aria-hidden="true"></span>
+          <span class="panel-screw screw-bl" aria-hidden="true"></span>
+          <span class="panel-screw screw-br" aria-hidden="true"></span>
 
-          <!-- Interactive Drag Pad -->
-          <div id="strumPad" class="relative h-36 lg:flex-1 rounded-md border border-slate-800 bg-slate-950/90 overflow-hidden cursor-ns-resize touch-none flex flex-col justify-around py-2 px-2">
-            <!-- 6 visual string targets inside strum pad -->
-            <div class="strum-line w-full h-[1px] bg-slate-400/70 pointer-events-none"></div>
-            <div class="strum-line w-full h-[1.5px] bg-slate-400/75 pointer-events-none"></div>
-            <div class="strum-line w-full h-[2px] bg-slate-400/80 pointer-events-none"></div>
-            <div class="strum-line w-full h-[2.5px] bg-amber-200/70 pointer-events-none"></div>
-            <div class="strum-line w-full h-[3px] bg-amber-200/75 pointer-events-none"></div>
-            <div class="strum-line w-full h-[3.5px] bg-amber-200/80 pointer-events-none"></div>
-            <div id="strumPickCursor" class="hidden absolute left-1/2 -translate-x-1/2 w-8 h-3 rounded-full bg-amber-400/80 blur-[2px] pointer-events-none"></div>
-          </div>
+          <div class="amp-controls-layout">
 
-          <!-- Down / Up Strum Buttons -->
-          <div class="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
-            <button id="btnDownStrum" class="py-2 px-2 rounded-lg bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-[0.98] text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition flex items-center justify-center gap-1">
-              ↓ Down <span class="text-[9px] font-mono-tech opacity-75 hidden sm:inline">[Space]</span>
-            </button>
-            <button id="btnUpStrum" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-[0.98] border border-slate-600 text-slate-100 font-bold text-xs transition flex items-center justify-center gap-1">
-              ↑ Up <span class="text-[9px] font-mono-tech text-slate-400 hidden sm:inline">[Shift+Spc]</span>
-            </button>
-          </div>
-        </div>
+            <!-- Left Section: Power Switch + Palm Mute Toggle + 5 Mechanical Channel Push-Switches -->
+            <div class="flex flex-wrap items-end justify-center sm:justify-start gap-4 sm:gap-5">
 
-      </div>
-    </section>
+              <!-- Mechanical Mains POWER Switch + Pilot Lamp -->
+              <div class="hw-switch-group">
+                <span id="powerJewel" class="jewel-lamp"></span>
+                <button id="btnPower" type="button" class="power-switch-btn" aria-pressed="false" title="Toggle Amplifier Mains Power">
+                  <span class="power-rocker-lens"></span>
+                  <span class="power-bat-lever"></span>
+                </button>
+                <span id="audioStatusText" class="hw-panel-caption">POWER</span>
+              </div>
 
-    <!-- BOTTOM DECK: CHORD BANK + METRONOME + RIFF LOOPER -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+              <!-- Chrome Bat-Handle PALM MUTE Toggle Switch -->
+              <div class="hw-switch-group">
+                <span id="ledPalmMute" class="jewel-lamp jewel-sm"></span>
+                <button id="btnPalmMute" type="button" class="bat-toggle-btn" aria-pressed="false" title="Toggle Palm Mute [M]">
+                  <span class="bat-toggle-nut">
+                    <span class="bat-toggle-shaft"></span>
+                  </span>
+                </button>
+                <span class="hw-panel-caption">PALM MUTE</span>
+              </div>
 
-      <!-- CHORD & POWER CHORD BANK (7 cols) -->
-      <div class="lg:col-span-7 amp-panel rounded-xl p-3 flex flex-col gap-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <button id="tabOpenChords" class="chord-tab px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">
-              Open Chords
-            </button>
-            <button id="tabPowerChords" class="chord-tab px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 transition">
-              Power Chords
-            </button>
-          </div>
+              <div class="amp-divider hidden sm:block"></div>
 
-          <!-- Keyboard Mode Toggle -->
-          <div class="flex items-center gap-1.5 text-[11px]">
-            <span class="text-slate-500 uppercase font-bold text-[10px]">KB Letters:</span>
-            <button id="btnKbMode" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-400 font-mono-tech hover:border-cyan-500/60 transition">
-              CHORDS
-            </button>
-          </div>
-        </div>
-
-        <!-- Chord Buttons Grid -->
-        <div id="chordGrid" class="grid grid-cols-5 sm:grid-cols-5 md:grid-cols-10 lg:grid-cols-5 gap-2">
-          <!-- Populated by TS -->
-        </div>
-      </div>
-
-      <!-- MUSICIAN TOOLS: METRONOME & RIFF LOOPER (5 cols) -->
-      <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-
-        <!-- Metronome -->
-        <div class="amp-panel rounded-xl p-3 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] uppercase tracking-widest font-bold text-slate-400">METRONOME</span>
-              <!-- 4 Beat Visual Indicator -->
-              <div class="flex items-center gap-1.5 ml-1">
-                <span id="beatLed0" class="led"></span>
-                <span id="beatLed1" class="led"></span>
-                <span id="beatLed2" class="led"></span>
-                <span id="beatLed3" class="led"></span>
+              <!-- 5 Turned-Metal Channel Push Switches -->
+              <div class="flex items-end gap-2.5 sm:gap-3.5">
+                <div class="hw-channel-unit">
+                  <span class="channel-led"></span>
+                  <button type="button" data-preset="clean" class="preset-btn metal-push-btn" title="Clean Channel"></button>
+                  <span class="hw-panel-caption">Clean</span>
+                </div>
+                <div class="hw-channel-unit">
+                  <span class="channel-led"></span>
+                  <button type="button" data-preset="acoustic" class="preset-btn metal-push-btn" title="Acoustic Simulator"></button>
+                  <span class="hw-panel-caption">Acoustic</span>
+                </div>
+                <div class="hw-channel-unit">
+                  <span class="channel-led"></span>
+                  <button type="button" data-preset="crunch" class="preset-btn metal-push-btn" title="Crunch Overdrive"></button>
+                  <span class="hw-panel-caption">Crunch</span>
+                </div>
+                <div class="hw-channel-unit">
+                  <span class="channel-led"></span>
+                  <button type="button" data-preset="metal" class="preset-btn metal-push-btn" title="High-Gain Lead/Metal"></button>
+                  <span class="hw-panel-caption">Metal</span>
+                </div>
+                <div class="hw-channel-unit">
+                  <span class="channel-led"></span>
+                  <button type="button" data-preset="lead" class="preset-btn metal-push-btn" title="Solo Lead Channel"></button>
+                  <span class="hw-panel-caption">Lead</span>
+                </div>
               </div>
             </div>
-            <span id="bpmDisplay" class="font-mono-tech text-sm font-bold text-amber-400">110 BPM</span>
+
+            <!-- Center Section: Live Moving-Coil Analog VU Meter -->
+            <div id="vuMeterSlot" class="flex items-end justify-center"></div>
+
+            <!-- Right Section: 6 3D Rotary Potentiometer Knobs -->
+            <div id="ampKnobsRow" class="amp-knobs-grid"></div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- REALISTIC ELECTRIC GUITAR NECK, BODY CUTAWAY & HUMBUCKER PICKUPS        -->
+    <!-- ======================================================================= -->
+    <section class="guitar-stage-panel rounded-xl overflow-hidden">
+      <div class="overflow-x-auto fretboard-scroll">
+        <div id="fretboardWrapper" class="min-w-[1040px] select-none touch-none">
+          <!-- Continuous Neck + Carved Body + Pickups + Bridge rendered by Fretboard.ts -->
+        </div>
+      </div>
+
+      <!-- Subtle Recessed Stage Controls Bar -->
+      <div class="stage-footer-bar px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] tracking-wide opacity-65">
+          Click or drag frets on the neck • Swipe vertically across the humbucker pickups on the right to strum
+        </span>
+        <div class="flex items-center gap-2">
+          <button id="btnDownStrum" type="button" class="stage-strum-btn">
+            ↓ Down Strum <span class="font-mono-tech text-[10px] opacity-65">[Space]</span>
+          </button>
+          <button id="btnUpStrum" type="button" class="stage-strum-btn">
+            ↑ Up Strum <span class="font-mono-tech text-[10px] opacity-65">[Shift+Space]</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- BOTTOM HARDWARE FOOT-CONTROLLER & STOMPBOX PEDALBOARD                   -->
+    <!-- ======================================================================= -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+
+      <!-- HARDWARE CHORD FOOTSWITCH BANK (7 cols) -->
+      <div class="lg:col-span-7 hw-pedal-enclosure p-2.5 sm:p-3 flex flex-col justify-between gap-2">
+        <span class="panel-screw screw-tl" aria-hidden="true"></span>
+        <span class="panel-screw screw-tr" aria-hidden="true"></span>
+        <span class="panel-screw screw-bl" aria-hidden="true"></span>
+        <span class="panel-screw screw-br" aria-hidden="true"></span>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 px-2">
+          <div class="flex items-center gap-2">
+            <span class="stomp-heading">CHORD PRESETS</span>
+            <div class="flex items-center bg-black/45 p-0.5 rounded border border-white/10">
+              <button id="tabOpenChords" type="button" class="hw-tab-btn is-active">Open</button>
+              <button id="tabPowerChords" type="button" class="hw-tab-btn">Power</button>
+            </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <input id="ctrlBpm" type="range" min="40" max="240" value="110" class="studio-slider flex-1" />
-            <button id="btnTapTempo" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition shrink-0">
-              Tap
-            </button>
-            <button id="btnMetronome" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition flex items-center gap-1.5 shrink-0">
-              <span id="ledMetronome" class="led"></span>
-              <span id="txtMetronome">Start</span>
-            </button>
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <span class="topbar-label">KB MODE</span>
+            <button id="btnKbMode" type="button" class="topbar-btn font-mono-tech">CHORDS</button>
           </div>
         </div>
 
-        <!-- Riff Looper / Recorder -->
-        <div class="amp-panel rounded-xl p-3 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] uppercase tracking-widest font-bold text-slate-400">RIFF LOOPER</span>
-              <span id="ledLooper" class="led"></span>
+        <div id="chordGrid" class="grid grid-cols-5 sm:grid-cols-5 md:grid-cols-10 lg:grid-cols-5 gap-2.5 px-1">
+          <!-- Populated by RackControls.ts -->
+        </div>
+      </div>
+
+      <!-- DUAL STOMPBOX PEDALS: METRONOME + RIFF LOOPER (5 cols) -->
+      <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+
+        <!-- Stompbox 1: Metronome -->
+        <div class="hw-pedal-enclosure stompbox-unit p-2.5 sm:p-3 flex flex-col justify-between gap-2">
+          <span class="panel-screw screw-tl" aria-hidden="true"></span>
+          <span class="panel-screw screw-tr" aria-hidden="true"></span>
+          <span class="panel-screw screw-bl" aria-hidden="true"></span>
+          <span class="panel-screw screw-br" aria-hidden="true"></span>
+
+          <div class="flex items-center justify-between px-1.5">
+            <span class="stomp-heading">METRONOME</span>
+            <div class="flex items-center gap-1.5">
+              <span id="beatLed0" class="hw-pin-led"></span>
+              <span id="beatLed1" class="hw-pin-led"></span>
+              <span id="beatLed2" class="hw-pin-led"></span>
+              <span id="beatLed3" class="hw-pin-led"></span>
             </div>
-            <span id="looperStatus" class="font-mono-tech text-[11px] text-slate-400">IDLE • 0 NOTES</span>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
-            <button id="btnLoopRec" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-900 hover:bg-red-950/60 border border-slate-700 hover:border-red-500/60 text-red-400 transition flex items-center justify-center gap-1.5">
-              ● Rec
-            </button>
-            <button id="btnLoopPlay" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-900 hover:bg-emerald-950/60 border border-slate-700 hover:border-emerald-500/60 text-emerald-400 transition flex items-center justify-center gap-1.5">
-              ▶ Loop
-            </button>
-            <button id="btnLoopClear" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition">
-              Clear
-            </button>
+          <!-- 7-Segment LED Screen + Mini Speed Knob -->
+          <div class="flex items-center justify-around gap-2 py-1">
+            <div class="led-display-window">
+              <span id="bpmDisplay" class="led-seven-seg">110</span>
+              <span class="led-unit-tag">BPM</span>
+            </div>
+            <div id="metronomeKnobSlot" class="mini-knob-wrap"></div>
+          </div>
+
+          <!-- Dual Metal 3PDT Footswitches -->
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
+            <div class="flex flex-col items-center gap-1">
+              <button id="btnTapTempo" type="button" class="footswitch-3pdt" title="Tap Tempo"></button>
+              <span class="stomp-switch-label">TAP</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <div class="flex items-center gap-1">
+                <span id="ledMetronome" class="hw-pin-led"></span>
+                <span id="txtMetronome" class="stomp-switch-label">START</span>
+              </div>
+              <button id="btnMetronome" type="button" class="footswitch-3pdt" title="Start / Stop Metronome"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stompbox 2: Riff Looper -->
+        <div class="hw-pedal-enclosure stompbox-unit p-2.5 sm:p-3 flex flex-col justify-between gap-2">
+          <span class="panel-screw screw-tl" aria-hidden="true"></span>
+          <span class="panel-screw screw-tr" aria-hidden="true"></span>
+          <span class="panel-screw screw-bl" aria-hidden="true"></span>
+          <span class="panel-screw screw-br" aria-hidden="true"></span>
+
+          <div class="flex items-center justify-between px-1.5">
+            <span class="stomp-heading">RIFF LOOPER</span>
+            <span id="ledLooper" class="hw-pin-led"></span>
+          </div>
+
+          <!-- Looper Digital Status Screen -->
+          <div class="led-display-window w-full justify-center py-2">
+            <span id="looperStatus" class="font-mono-tech text-xs font-bold tracking-wider text-amber-300">IDLE · 0 NOTES</span>
+          </div>
+
+          <!-- Triple Metal 3PDT Footswitches -->
+          <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-white/10">
+            <div class="flex flex-col items-center gap-1">
+              <button id="btnLoopRec" type="button" class="footswitch-3pdt" title="Record / Stop Riff"></button>
+              <span id="lblLoopRec" class="stomp-switch-label">REC</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <button id="btnLoopPlay" type="button" class="footswitch-3pdt" title="Play / Stop Loop"></button>
+              <span id="lblLoopPlay" class="stomp-switch-label">LOOP</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <button id="btnLoopClear" type="button" class="footswitch-3pdt" title="Clear Recorded Riff"></button>
+              <span class="stomp-switch-label">CLEAR</span>
+            </div>
           </div>
         </div>
 
       </div>
     </section>
 
-    <!-- Key Hints Bar (Toggleable) -->
-    <div id="keyHintsBar" class="amp-panel rounded-xl px-3 py-2 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono-tech">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono-tech">6</kbd> Pluck Strings 6→1</span>
-        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono-tech">Space</kbd> Down Strum</span>
-        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono-tech">Shift+Space</kbd> Up Strum</span>
-        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono-tech">M</kbd> Palm Mute</span>
-        <span id="kbLetterHint"><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono-tech">Q–P / A–L</kbd> Trigger Active Bank Chords</span>
+    <!-- Engraved Keyboard Reference Strip -->
+    <div id="keyHintsBar" class="plugin-topbar rounded-lg px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 opacity-80">
+        <span><kbd class="hw-kbd">1</kbd>–<kbd class="hw-kbd">6</kbd> Pluck Strings 6→1</span>
+        <span><kbd class="hw-kbd">Space</kbd> Down Strum</span>
+        <span><kbd class="hw-kbd">Shift+Space</kbd> Up Strum</span>
+        <span><kbd class="hw-kbd">M</kbd> Palm Mute</span>
+        <span id="kbLetterHint"><kbd class="hw-kbd">Q–T / A–G</kbd> Trigger Active Chords</span>
       </div>
-      <span class="text-slate-500">Click or drag across strings to strum</span>
+      <span class="opacity-55 text-[10px] tracking-wider uppercase">Double-click any knob to reset</span>
     </div>
 
   </div>
 
-  <!-- Quick Guide Modal (Non-blocking, no alert()) -->
-  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="amp-panel rounded-2xl max-w-lg w-full p-5 flex flex-col gap-3 border border-slate-700">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-        <h2 class="text-base font-bold text-white">Studio Guitar Quick Guide</h2>
-        <button id="btnCloseHelp" class="text-slate-400 hover:text-white text-lg font-bold px-2">&times;</button>
+  <!-- Hardware Owner's Manual Modal -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hw-pedal-enclosure max-w-lg w-full p-6 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+        <h2 class="stomp-heading text-sm">STUDIO GUITAR — OWNER'S MANUAL</h2>
+        <button id="btnCloseHelp" type="button" class="text-zinc-400 hover:text-white text-lg font-bold px-2">&times;</button>
       </div>
-      <ul class="text-xs sm:text-sm text-slate-300 space-y-2 leading-relaxed">
-        <li><strong class="text-amber-400">Play the Neck:</strong> Click or tap any fret to play that note. Drag vertically across strings to strum smoothly.</li>
-        <li><strong class="text-amber-400">Strum Zone:</strong> Drag up/down on the right-hand pad or press <code class="text-amber-300">Space</code> / <code class="text-amber-300">Shift+Space</code> to strum your fretted chord.</li>
-        <li><strong class="text-amber-400">Chords & Power Chords:</strong> Click any chord button to place fingers on the neck and strum immediately.</li>
-        <li><strong class="text-amber-400">Amp & Palm Mute:</strong> Switch between Clean, Acoustic, Crunch, High-Gain Metal, and Lead. Press <code class="text-amber-300">M</code> for tight palm-muted riffing.</li>
-        <li><strong class="text-amber-400">Riff Looper:</strong> Hit <strong>Rec</strong>, play a riff, hit <strong>Rec</strong> again to stop, then hit <strong>Loop</strong> to jam over your own backing track!</li>
+      <ul class="text-xs sm:text-sm text-zinc-300 space-y-2.5 leading-relaxed">
+        <li><strong class="text-amber-300">3 Boutique Finishes:</strong> Switch live between <em>Plexi Gold</em> (Tolex &amp; Cherry Burst), <em>Silver Boutique</em> (Walnut &amp; Sunburst), and <em>Dark Archetype</em> (Anodized Black) in the top bar.</li>
+        <li><strong class="text-amber-300">3D Rotary Knobs &amp; Mains Power:</strong> Flip the mechanical <strong>POWER</strong> switch to warm up the amp &amp; Analog VU Meter. Drag knobs vertically (hold <code>Shift</code> for fine tuning), use the scroll wheel, or double-click to reset.</li>
+        <li><strong class="text-amber-300">Neck &amp; Pickup Strumming:</strong> Click or drag across frets on the wood neck, or drag vertically directly across the <strong>Humbucker Pickups</strong> on the guitar body to strum naturally.</li>
+        <li><strong class="text-amber-300">Pedalboard &amp; Riff Looper:</strong> Stomp any chord switch to fret and strum immediately. Record riffs with the <strong>Riff Looper</strong> pedal and jam over your own backing loop.</li>
       </ul>
-      <button id="btnGotIt" class="mt-2 w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
-        Start Playing
+      <button id="btnGotIt" type="button" class="mt-1 w-full py-2 rounded bg-amber-600 hover:bg-amber-500 text-zinc-950 font-bold text-xs uppercase tracking-widest transition">
+        Close Manual
       </button>
     </div>
   </div>

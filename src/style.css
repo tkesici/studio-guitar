@@ -2,15 +2,162 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg-studio: #0b0d12;
-  --panel-bg: #131720;
-  --panel-border: #232a38;
-  --accent-amber: #f59e0b;
-  --accent-cyan: #06b6d4;
-  --accent-red: #ef4444;
-  --accent-emerald: #10b981;
+/* ==========================================================================
+   3 SWITCHABLE BOUTIQUE HARDWARE SKINS (Default: Concept 3 — British Plexi)
+   ========================================================================== */
+
+:root,
+html[data-theme="plexi"] {
+  --desk-bg: #12100e;
+  --desk-vignette: #1e1914;
+
+  /* Faceplate: Brushed Brass / Marshall Gold */
+  --faceplate-bg:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0.035) 1px, rgba(0, 0, 0, 0.035) 1px, rgba(0, 0, 0, 0.035) 2px),
+    linear-gradient(90deg, #9d7e3c 0%, #cfb068 18%, #b9974c 42%, #dfc37d 68%, #9e7e3b 100%);
+  --faceplate-border: #e5cf94;
+  --faceplate-ink: #171208;
+  --faceplate-ink-muted: rgba(23, 18, 8, 0.78);
+  --divider-color: rgba(23, 18, 8, 0.28);
+
+  /* Rotary Knob: Classic Black Fluted Skirt + Gold Cap */
+  --knob-skirt-hi: #38383d;
+  --knob-skirt-mid: #1a1a1d;
+  --knob-skirt-lo: #09090b;
+  --knob-skirt-rim: #050506;
+  --knob-knurl: rgba(255, 255, 255, 0.16);
+  --knob-ring-color: #d6b66d;
+  --knob-cap-hi: #f2dc9c;
+  --knob-cap-mid: #c8a455;
+  --knob-cap-lo: #8d6e2a;
+  --knob-pointer-color: #18130a;
+  --knob-pointer-tip: #f8fafc;
+
+  /* Analog VU Meter */
+  --vu-face-hi: #fff5d6;
+  --vu-face-mid: #ecd59e;
+  --vu-face-lo: #bfa268;
+  --vu-ink: #1c160c;
+  --vu-ink-muted: rgba(28, 22, 12, 0.65);
+  --vu-needle: #18181b;
+
+  /* Neck Wood: Rich Bound Rosewood */
+  --neck-wood-bg:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0px, rgba(0, 0, 0, 0.09) 2px, transparent 2px, transparent 13px),
+    repeating-linear-gradient(1.5deg, rgba(95, 48, 26, 0.18) 0px, rgba(25, 11, 5, 0.22) 4px, transparent 8px),
+    linear-gradient(180deg, #3a1f13 0%, #4b2919 32%, #351b10 70%, #26120a 100%);
+  --neck-binding-bg: linear-gradient(180deg, #f3e5c8 0%, #dcc69c 100%);
+
+  /* Pedalboard: Cast Iron Powder-Coated Charcoal */
+  --pedal-bg:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.04) 0%, transparent 55%),
+    linear-gradient(180deg, #242322 0%, #171615 100%);
+  --pedal-border: #3d3934;
+  --pedal-text: #e7e2d8;
 }
+
+/* Concept 2: Silverface & Sunburst Boutique */
+html[data-theme="silverface"] {
+  --desk-bg: #111315;
+  --desk-vignette: #1c2024;
+
+  /* Faceplate: Brushed Silver / Titanium Aluminum */
+  --faceplate-bg:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 1px, rgba(0, 0, 0, 0.03) 1px, rgba(0, 0, 0, 0.03) 2px),
+    linear-gradient(90deg, #b8bcc2 0%, #e4e7ec 22%, #c9cdd3 50%, #e8ebf0 78%, #b4b8bf 100%);
+  --faceplate-border: #f4f5f7;
+  --faceplate-ink: #181a1f;
+  --faceplate-ink-muted: rgba(24, 26, 31, 0.72);
+  --divider-color: rgba(24, 26, 31, 0.22);
+
+  /* Rotary Knob: Dark Knurled Skirt + Champagne/Ivory Cap */
+  --knob-skirt-hi: #4b4e54;
+  --knob-skirt-mid: #232529;
+  --knob-skirt-lo: #101114;
+  --knob-skirt-rim: #0c0d0f;
+  --knob-knurl: rgba(255, 255, 255, 0.25);
+  --knob-ring-color: #e4e4e7;
+  --knob-cap-hi: #fbf7ec;
+  --knob-cap-mid: #ded6c1;
+  --knob-cap-lo: #a69d88;
+  --knob-pointer-color: #18181b;
+  --knob-pointer-tip: #ffffff;
+
+  /* Analog VU Meter */
+  --vu-face-hi: #fff8e3;
+  --vu-face-mid: #f1dfb4;
+  --vu-face-lo: #cbb483;
+  --vu-ink: #18181b;
+  --vu-ink-muted: rgba(24, 24, 27, 0.62);
+  --vu-needle: #18181b;
+
+  /* Neck Wood: Warm Roasted Maple / Rosewood */
+  --neck-wood-bg:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0px, rgba(0, 0, 0, 0.07) 2px, transparent 2px, transparent 15px),
+    repeating-linear-gradient(-1.2deg, rgba(120, 64, 34, 0.2) 0px, rgba(38, 17, 8, 0.2) 5px, transparent 10px),
+    linear-gradient(180deg, #4b2a19 0%, #5c3420 35%, #442516 70%, #31190e 100%);
+  --neck-binding-bg: linear-gradient(180deg, #7c4d2b 0%, #5b361c 100%);
+
+  /* Pedalboard: Brushed Silver Aluminum Deck */
+  --pedal-bg:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, rgba(0, 0, 0, 0.025) 1px, rgba(0, 0, 0, 0.025) 2px),
+    linear-gradient(180deg, #c8ccd2 0%, #aeb3ba 100%);
+  --pedal-border: #e5e7eb;
+  --pedal-text: #18181b;
+}
+
+/* Concept 1: Dark Anodized Archetype */
+html[data-theme="archetype"] {
+  --desk-bg: #090a0c;
+  --desk-vignette: #14161b;
+
+  /* Faceplate: Matte Black Anodized Brushed Aluminum */
+  --faceplate-bg:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 1px, rgba(0, 0, 0, 0.06) 1px, rgba(0, 0, 0, 0.06) 2px),
+    linear-gradient(180deg, #24262b 0%, #191b1f 52%, #131518 100%);
+  --faceplate-border: #383b42;
+  --faceplate-ink: #d4d4d8;
+  --faceplate-ink-muted: rgba(212, 212, 216, 0.68);
+  --divider-color: rgba(255, 255, 255, 0.1);
+
+  /* Rotary Knob: Machined Black Anodized + Bronze Chamfer Ring */
+  --knob-skirt-hi: #34373e;
+  --knob-skirt-mid: #1a1c20;
+  --knob-skirt-lo: #0b0c0e;
+  --knob-skirt-rim: #050507;
+  --knob-knurl: rgba(255, 255, 255, 0.14);
+  --knob-ring-color: #b78d56;
+  --knob-cap-hi: #35383f;
+  --knob-cap-mid: #202227;
+  --knob-cap-lo: #121316;
+  --knob-pointer-color: #e4c083;
+  --knob-pointer-tip: #e4c083;
+
+  /* Analog VU Meter: Smoked Dark Studio Face */
+  --vu-face-hi: #2e2a24;
+  --vu-face-mid: #1d1b18;
+  --vu-face-lo: #131210;
+  --vu-ink: #e7d8b9;
+  --vu-ink-muted: rgba(231, 216, 185, 0.56);
+  --vu-needle: #f59e0b;
+
+  /* Neck Wood: Deep Macassar Ebony */
+  --neck-wood-bg:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0px, rgba(0, 0, 0, 0.12) 2px, transparent 2px, transparent 14px),
+    linear-gradient(180deg, #211c19 0%, #2b2420 36%, #1c1715 72%, #13100e 100%);
+  --neck-binding-bg: linear-gradient(180deg, #2e2c2a 0%, #1c1b1a 100%);
+
+  /* Pedalboard: Anodized Black Foot Controller */
+  --pedal-bg:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 2px),
+    linear-gradient(180deg, #212328 0%, #15171b 100%);
+  --pedal-border: #32353d;
+  --pedal-text: #d4d4d8;
+}
+
+/* ==========================================================================
+   BASE STUDIO DESK & TYPOGRAPHY
+   ========================================================================== */
 
 * {
   box-sizing: border-box;
@@ -18,11 +165,11 @@
   user-select: none;
 }
 
-body {
+body.studio-desk {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: var(--bg-studio);
-  background-image: radial-gradient(circle at 50% 0%, #1a2234 0%, #0b0d12 70%);
-  color: #e2e8f0;
+  background-color: var(--desk-bg);
+  background-image: radial-gradient(ellipse at 50% 0%, var(--desk-vignette) 0%, var(--desk-bg) 75%);
+  color: #e4e4e7;
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -31,170 +178,1368 @@ body {
   font-family: 'JetBrains Mono', monospace;
 }
 
-/* Brushed dark hardware panel */
-.amp-panel {
-  background: linear-gradient(180deg, #171c28 0%, #10141d 100%);
-  border: 1px solid #263042;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+/* ==========================================================================
+   PLUGIN HOST TOP TOOLBAR
+   ========================================================================== */
+
+.plugin-topbar {
+  background: linear-gradient(180deg, #1d1e22 0%, #131417 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-/* Custom studio range sliders */
-input[type="range"].studio-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 6px;
-  background: #090c12;
-  border-radius: 999px;
-  border: 1px solid #263042;
+.plugin-brand-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #e4e4e7;
+}
+
+.topbar-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #a1a1aa;
+}
+
+.studio-select {
+  background: #0b0c0e;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #e4e4e7;
   outline: none;
 }
+.studio-select:focus {
+  border-color: #d97706;
+}
 
-input[type="range"].studio-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
+.topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: linear-gradient(180deg, #282a2f 0%, #1b1c20 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: #d4d4d8;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: all 0.12s ease;
+}
+.topbar-btn:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.skin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #a1a1aa;
+  transition: all 0.14s ease;
+}
+.skin-btn:hover {
+  color: #f4f4f5;
+}
+.skin-btn.is-active {
+  background: linear-gradient(180deg, #32343a 0%, #202227 100%);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.skin-swatch {
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #f8fafc, #94a3b8);
-  border: 2px solid #0f172a;
-  box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
-  cursor: pointer;
-  transition: transform 0.1s ease;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.swatch-plexi {
+  background: linear-gradient(135deg, #e5c675 0%, #7c1919 100%);
+}
+.swatch-silver {
+  background: linear-gradient(135deg, #f4f5f7 0%, #854d27 100%);
+}
+.swatch-dark {
+  background: linear-gradient(135deg, #3f424a 0%, #090a0c 100%);
 }
 
-input[type="range"].studio-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
+.oled-readout-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #07080a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  padding: 3px 10px;
+  color: #f5b942;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
 }
 
-input[type="range"].studio-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+/* Tiny Hardware Pin LEDs */
+.hw-pin-led {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #f8fafc, #94a3b8);
-  border: 2px solid #0f172a;
-  box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+  background: #27272a;
+  border: 1px solid #09090b;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8);
+  transition: all 0.12s ease;
+}
+.hw-pin-led.on-warm,
+.hw-pin-led.on-amber {
+  background: #fbbf24;
+  box-shadow: 0 0 6px #f59e0b, 0 0 11px rgba(245, 158, 11, 0.65);
+}
+.hw-pin-led.on-red {
+  background: #ef4444;
+  box-shadow: 0 0 6px #ef4444, 0 0 12px rgba(239, 68, 68, 0.75);
+}
+.hw-pin-led.on-emerald {
+  background: #22c55e;
+  box-shadow: 0 0 6px #22c55e, 0 0 11px rgba(34, 197, 94, 0.65);
+}
+
+/* ==========================================================================
+   BOUTIQUE AMPLIFIER HEAD CABINET (Adapts to Plexi / Silverface / Archetype)
+   ========================================================================== */
+
+.amp-cabinet {
+  position: relative;
+  border-radius: 14px;
+  padding: 11px;
+  background:
+    radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.05) 0.5px, transparent 1px),
+    radial-gradient(circle at 75% 65%, rgba(0, 0, 0, 0.45) 1px, transparent 1.6px),
+    linear-gradient(180deg, #1d1c1b 0%, #11100f 100%);
+  background-size: 5px 5px, 6px 6px, 100% 100%;
+  border: 2px solid #2b2824;
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.78),
+    inset 0 2px 2px rgba(255, 255, 255, 0.08),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.85);
+}
+
+/* Silverface Cabinet Outer Frame (Walnut Side Cheeks) */
+html[data-theme="silverface"] .amp-cabinet {
+  padding: 10px 26px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #27170e 0%, #1a0f08 100%);
+  border: 1px solid #3f2617;
+}
+
+/* Dark Archetype Cabinet Outer Frame (19" Rack Chassis) */
+html[data-theme="archetype"] .amp-cabinet {
+  padding: 6px 34px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #17181c 0%, #0f1013 100%);
+  border: 1px solid #2c2f36;
+}
+
+/* Metal Corner Protectors (Plexi Tolex only) */
+.amp-corner {
+  display: none;
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  background: radial-gradient(circle at 35% 35%, #7c673b 0%, #3a301c 65%, #1c170d 100%);
+  border: 1px solid rgba(226, 198, 132, 0.35);
+  z-index: 12;
+  pointer-events: none;
+}
+html[data-theme="plexi"] .amp-corner {
+  display: block;
+}
+.corner-tl { top: -2px; left: -2px; border-radius: 13px 0 10px 0; }
+.corner-tr { top: -2px; right: -2px; border-radius: 0 13px 0 10px; }
+.corner-bl { bottom: -2px; left: -2px; border-radius: 0 10px 0 13px; }
+.corner-br { bottom: -2px; right: -2px; border-radius: 10px 0 13px 0; }
+
+/* Walnut Side Cheeks (Silverface only) */
+.amp-wood-cheek {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0px, transparent 2px, rgba(90, 48, 22, 0.2) 5px),
+    linear-gradient(180deg, #5b341d 0%, #442513 50%, #2f180b 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 0 8px rgba(0, 0, 0, 0.6);
+  z-index: 10;
+}
+html[data-theme="silverface"] .amp-wood-cheek {
+  display: block;
+}
+.cheek-left { left: 0; border-radius: 7px 0 0 7px; border-right: 1px solid #180c06; }
+.cheek-right { right: 0; border-radius: 0 7px 7px 0; border-left: 1px solid #180c06; }
+
+/* 19" Rack Ears (Archetype only) */
+.amp-rack-ear {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  background: linear-gradient(90deg, #1b1d21 0%, #262930 50%, #141619 100%);
+  z-index: 10;
+}
+.amp-rack-ear::before,
+.amp-rack-ear::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  width: 14px;
+  height: 8px;
+  border-radius: 999px;
+  background: #07080a;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.amp-rack-ear::before { top: 18px; }
+.amp-rack-ear::after { bottom: 18px; }
+html[data-theme="archetype"] .amp-rack-ear {
+  display: block;
+}
+.ear-left { left: 0; border-radius: 5px 0 0 5px; border-right: 1px solid #090a0c; }
+.ear-right { right: 0; border-radius: 0 5px 5px 0; border-left: 1px solid #090a0c; }
+
+.amp-interior {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #9c7f3e;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9);
+}
+html[data-theme="silverface"] .amp-interior {
+  border: 1px solid #52525b;
+  border-radius: 4px;
+}
+html[data-theme="archetype"] .amp-interior {
+  border: 1px solid #2e3138;
+  border-radius: 4px;
+}
+
+/* Woven Speaker Grill Cloth Valance */
+.amp-grill-valance {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(90deg, #1b1916 0px, #1b1916 2px, #2f2a22 2px, #2f2a22 4px),
+    repeating-linear-gradient(0deg, #141210 0px, #141210 2px, #352e23 2px, #352e23 4px);
+  background-blend-mode: multiply;
+  border-bottom: 2px solid #b49349;
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.85);
+}
+
+html[data-theme="silverface"] .amp-grill-valance {
+  height: 36px;
+  background:
+    repeating-linear-gradient(90deg, rgba(225, 228, 234, 0.55) 0px, rgba(225, 228, 234, 0.55) 2px, rgba(38, 40, 45, 0.85) 2px, rgba(38, 40, 45, 0.85) 4px),
+    repeating-linear-gradient(0deg, rgba(240, 242, 246, 0.5) 0px, rgba(240, 242, 246, 0.5) 2px, rgba(24, 26, 30, 0.9) 2px, rgba(24, 26, 30, 0.9) 4px);
+  border-bottom: 1px solid #71717a;
+}
+
+html[data-theme="archetype"] .amp-grill-valance {
+  display: none;
+}
+
+.amp-head-badge {
+  padding: 3px 16px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #27231c 0%, #14120e 100%);
+  border: 1px solid #c9a75c;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+}
+.amp-head-badge span {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #ebd08c;
+}
+html[data-theme="silverface"] .amp-head-badge {
+  background: linear-gradient(180deg, #e4e6eb 0%, #b8bcc4 100%);
+  border: 1px solid #52525b;
+}
+html[data-theme="silverface"] .amp-head-badge span {
+  font-family: 'Oswald', sans-serif;
+  color: #18181b;
+  letter-spacing: 0.22em;
+}
+
+/* Brushed Metal Control Faceplate */
+.amp-faceplate {
+  position: relative;
+  background: var(--faceplate-bg);
+  padding: 11px 20px 10px;
+  box-shadow:
+    inset 0 1px 0 var(--faceplate-border),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.amp-controls-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Realistic Machined Panel Screws */
+.panel-screw {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background:
+    linear-gradient(135deg, transparent 43%, rgba(0, 0, 0, 0.7) 45%, rgba(0, 0, 0, 0.7) 55%, transparent 57%),
+    radial-gradient(circle at 35% 35%, #d4d4d8 0%, #71717a 65%, #27272a 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.65), inset 0 0.5px 0.5px rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+  z-index: 5;
+}
+.screw-tl { top: 8px; left: 8px; }
+.screw-tr { top: 8px; right: 8px; }
+.screw-bl { bottom: 8px; left: 8px; }
+.screw-br { bottom: 8px; right: 8px; }
+
+.amp-divider {
+  width: 1px;
+  height: 62px;
+  background: var(--divider-color);
+  align-self: center;
+}
+
+.hw-panel-caption {
+  font-family: 'Oswald', sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--faceplate-ink);
+  line-height: 1;
+}
+
+/* ==========================================================================
+   MECHANICAL POWER SWITCH, PALM MUTE BAT TOGGLE & TURNED METAL PUSH BUTTONS
+   ========================================================================== */
+
+.hw-switch-group,
+.hw-channel-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Faceted Jewel Pilot Lamp */
+.jewel-lamp {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #5c1919 0%, #2a0909 70%, #140404 100%);
+  border: 1.5px solid #52525b;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+  transition: all 0.2s ease;
+}
+.jewel-lamp.jewel-sm {
+  width: 10px;
+  height: 10px;
+}
+.jewel-lamp.is-lit {
+  background: radial-gradient(circle at 38% 35%, #fff1f2 0%, #ff453a 38%, #b91c1c 85%);
+  box-shadow:
+    0 0 10px #ef4444,
+    0 0 20px rgba(239, 68, 68, 0.72),
+    inset 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+/* On Plexi, the red square rocker itself lights up, so hide top jewel above Power */
+html[data-theme="plexi"] #powerJewel {
+  display: none;
+}
+
+/* POWER Switch: Illuminated Red Marshall Square Rocker on Plexi, Bat Toggle on Silverface/Archetype */
+.power-switch-btn {
+  position: relative;
   cursor: pointer;
 }
 
-/* LED Indicators */
-.led {
+html[data-theme="plexi"] .power-switch-btn {
+  width: 34px;
+  height: 46px;
+  padding: 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #1c1917 0%, #0c0a09 100%);
+  border: 1.5px solid #292524;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+}
+html[data-theme="plexi"] .power-bat-lever {
+  display: none;
+}
+html[data-theme="plexi"] .power-rocker-lens {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #5c1111 0%, #3b0a0a 55%, #6d1515 100%);
+  border: 1px solid rgba(255, 120, 120, 0.2);
+  box-shadow: inset 0 -4px 6px rgba(0, 0, 0, 0.65);
+  transition: all 0.18s ease;
+}
+html[data-theme="plexi"] .power-switch-btn.is-on .power-rocker-lens {
+  background:
+    radial-gradient(circle at 50% 45%, #ffedd5 0%, #ff5a36 38%, #dc2626 78%, #991b1b 100%);
+  border-color: #fca5a5;
+  box-shadow:
+    0 0 14px rgba(239, 68, 68, 0.9),
+    0 0 26px rgba(249, 115, 22, 0.55),
+    inset 0 4px 5px rgba(255, 255, 255, 0.45);
+}
+
+/* Silverface & Archetype Power Bat Toggle */
+html:not([data-theme="plexi"]) .power-rocker-lens {
+  display: none;
+}
+html:not([data-theme="plexi"]) .power-switch-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: conic-gradient(from 45deg, #d4d4d8, #71717a, #f4f4f5, #52525b, #d4d4d8);
+  border: 1.5px solid #27272a;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+html:not([data-theme="plexi"]) .power-bat-lever {
+  width: 11px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #71717a 0%, #ffffff 45%, #52525b 100%);
+  box-shadow: 0 4px 5px rgba(0, 0, 0, 0.7);
+  transform: translateY(4px);
+  transition: transform 0.14s ease;
+}
+html:not([data-theme="plexi"]) .power-switch-btn.is-on .power-bat-lever {
+  transform: translateY(-5px);
+  box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.45), 0 4px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Chrome Bat-Handle Toggle Switch (Palm Mute) */
+.bat-toggle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: conic-gradient(from 30deg, #d4d4d8, #71717a, #f4f4f5, #52525b, #d4d4d8);
+  border: 1.5px solid #27272a;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.bat-toggle-nut {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #18181b 0%, #3f3f46 70%, #a1a1aa 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bat-toggle-shaft {
+  width: 10px;
+  height: 21px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #71717a 0%, #ffffff 46%, #52525b 100%);
+  border: 0.5px solid rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 5px rgba(0, 0, 0, 0.72);
+  transform: translateY(4px);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bat-toggle-btn.is-active .bat-toggle-shaft {
+  transform: translateY(-5px);
+}
+
+/* Turned-Metal Channel Push Switches */
+.channel-led {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #1e293b;
-  border: 1px solid #0f172a;
-  transition: all 0.12s ease;
+  background: #27221b;
+  border: 1px solid rgba(0, 0, 0, 0.75);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8);
+  transition: all 0.15s ease;
 }
-.led.on-amber {
-  background: #fbbf24;
-  box-shadow: 0 0 8px #f59e0b, 0 0 14px rgba(245, 158, 11, 0.6);
-}
-.led.on-red {
-  background: #f87171;
-  box-shadow: 0 0 8px #ef4444, 0 0 14px rgba(239, 68, 68, 0.7);
-}
-.led.on-emerald {
-  background: #34d399;
-  box-shadow: 0 0 8px #10b981, 0 0 14px rgba(16, 185, 129, 0.6);
-}
-.led.on-cyan {
-  background: #22d3ee;
-  box-shadow: 0 0 8px #06b6d4, 0 0 14px rgba(6, 182, 212, 0.6);
+.channel-led.is-lit {
+  background: radial-gradient(circle at 38% 35%, #fef3c7 0%, #f59e0b 45%, #b45309 100%);
+  box-shadow: 0 0 8px #f59e0b, 0 0 14px rgba(245, 158, 11, 0.75);
 }
 
-/* Fretboard Rosewood / Ebony Texture */
-.fretboard-wood {
+.metal-push-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
   background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.08) 0px,
-      rgba(0, 0, 0, 0.08) 2px,
-      transparent 2px,
-      transparent 14px
-    ),
-    linear-gradient(180deg, #2d1c14 0%, #3d261b 35%, #2b1a12 70%, #1f120c 100%);
-  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.65), inset 0 -6px 14px rgba(0, 0, 0, 0.75);
+    radial-gradient(circle at 35% 32%, rgba(255, 255, 255, 0.55) 0%, transparent 55%),
+    conic-gradient(from 0deg, #a89978, #e5d8bc, #8f8062, #dfd2b5, #a89978);
+  border: 2px solid #272218;
+  box-shadow:
+    0 3px 5px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.7);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+html[data-theme="silverface"] .metal-push-btn,
+html[data-theme="archetype"] .metal-push-btn {
+  background:
+    radial-gradient(circle at 35% 32%, rgba(255, 255, 255, 0.6) 0%, transparent 55%),
+    conic-gradient(from 0deg, #9ca3af, #f3f4f6, #6b7280, #e5e7eb, #9ca3af);
+  border-color: #18181b;
+}
+.metal-push-btn:active,
+.metal-push-btn.is-active {
+  transform: translateY(1px) scale(0.96);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.75),
+    inset 0 2px 3px rgba(0, 0, 0, 0.35);
 }
 
-/* Nut (Fret 0) */
-.guitar-nut {
-  background: linear-gradient(180deg, #f1ece1 0%, #d8cfc0 50%, #bcae98 100%);
-  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.6);
+/* ==========================================================================
+   3D ROTARY POTENTIOMETERS & LIVE ANALOG VU METER
+   ========================================================================== */
+
+.amp-knobs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+@media (min-width: 640px) {
+  .amp-knobs-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
 }
 
-/* Metallic Fret Wire */
-.fret-wire {
-  background: linear-gradient(90deg, #64748b 0%, #f1f5f9 45%, #cbd5e1 65%, #475569 100%);
-  box-shadow: 1px 0 3px rgba(0, 0, 0, 0.7);
+.hw-knob-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
 }
 
-/* Pearl Inlay Dot */
-.pearl-inlay {
-  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e2e8f0 45%, #94a3b8 100%);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 1px 3px rgba(0, 0, 0, 0.65);
+.hw-knob-dial {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  cursor: ns-resize;
+  touch-action: none;
+  outline: none;
+}
+.hw-knob-dial:focus-visible {
+  filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.7));
 }
 
-/* Realistic Guitar Strings */
+.knob-tick {
+  stroke: var(--faceplate-ink);
+  stroke-linecap: round;
+}
+.knob-tick-major {
+  stroke-width: 1.35;
+  opacity: 0.85;
+}
+.knob-tick-minor {
+  stroke-width: 0.85;
+  opacity: 0.5;
+}
+.knob-scale-num {
+  font-family: 'Oswald', sans-serif;
+  font-size: 7.4px;
+  font-weight: 600;
+  fill: var(--faceplate-ink);
+  opacity: 0.86;
+}
+.knob-knurl-tooth {
+  stroke: var(--knob-knurl);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.hw-knob-label {
+  font-family: 'Oswald', sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faceplate-ink);
+  line-height: 1;
+}
+
+.hw-knob-readout {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  transform: translateX(-50%) translateY(3px);
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  background: rgba(9, 9, 11, 0.94);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  z-index: 25;
+}
+.hw-knob-dial:hover .hw-knob-readout,
+.hw-knob-readout.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Compact Metronome Speed Knob */
+.mini-knob-wrap .hw-knob-dial {
+  width: 56px;
+  height: 56px;
+}
+.mini-knob-wrap .hw-knob-label {
+  color: var(--pedal-text);
+  font-size: 9.5px;
+  opacity: 0.85;
+}
+.mini-knob-wrap .knob-tick,
+.mini-knob-wrap .knob-scale-num {
+  stroke: var(--pedal-text);
+  fill: var(--pedal-text);
+}
+.mini-knob-wrap .knob-scale-num {
+  display: none;
+}
+
+/* Analog VU Meter */
+.vu-meter-housing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.vu-meter-bezel {
+  width: 148px;
+  height: 88px;
+  border-radius: 10px;
+  background: #141416;
+  padding: 2px;
+  border: 1.5px solid rgba(0, 0, 0, 0.85);
+  box-shadow:
+    0 2px 4px rgba(255, 255, 255, 0.22),
+    inset 0 3px 7px rgba(0, 0, 0, 0.9);
+}
+.vu-face-bg {
+  filter: brightness(0.55) saturate(0.7);
+  transition: filter 0.35s ease;
+}
+.vu-lamp-glow {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.vu-meter-housing.is-powered .vu-face-bg {
+  filter: brightness(1.04) saturate(1.05);
+}
+.vu-meter-housing.is-powered .vu-lamp-glow {
+  opacity: 1;
+}
+.vu-scale-text {
+  font-family: 'Oswald', sans-serif;
+  font-size: 7.2px;
+  font-weight: 600;
+}
+.vu-title-text {
+  font-family: 'Oswald', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.vu-sub-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 5.2px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* ==========================================================================
+   REALISTIC CONTINUOUS GUITAR NECK, CUTAWAY BODY, PICKUPS & BRIDGE
+   ========================================================================== */
+
+.guitar-stage-panel {
+  background:
+    radial-gradient(ellipse at 65% 50%, #1c1917 0%, #09090b 75%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.75),
+    inset 0 10px 24px rgba(0, 0, 0, 0.85);
+}
+
+.guitar-assembly {
+  position: relative;
+  padding: 6px 0 4px;
+}
+
+.guitar-fret-numbers {
+  display: grid;
+  align-items: center;
+  margin-right: 292px;
+  padding: 2px 0 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  color: #a1a1aa;
+}
+.fret-num-inlay {
+  color: #e4c07a;
+  font-weight: 700;
+}
+
+.guitar-instrument-row {
+  position: relative;
+  height: 268px;
+  width: 100%;
+}
+
+/* Sculpted Electric Guitar Body Cutaway on Right */
+.guitar-body-cutaway {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 372px;
+  height: 268px;
+  z-index: 6;
+}
+
+/* Theme-specific Guitar Body Finish & Humbucker Styling */
+.guitar-body-fill {
+  fill: url(#bodyPlexiBurst);
+}
+.guitar-body-binding {
+  stroke: #ebd9b4;
+}
+.body-flame-overlay {
+  opacity: 1;
+}
+.body-pickguard-layer {
+  display: none;
+}
+.pickup-ring {
+  fill: #ebdcc0;
+  stroke: #8c7858;
+}
+.pickup-open-coils {
+  display: block;
+}
+.pickup-bobbin-left {
+  fill: #efe2c6; /* Zebra Cream Bobbin */
+}
+.pickup-bobbin-right {
+  fill: #18181b; /* Zebra Black Bobbin */
+}
+.pickup-chrome-cover {
+  display: none;
+}
+.body-pot-skirt {
+  fill: #b5892e;
+}
+.body-pot-cap {
+  fill: #e7c878;
+}
+
+/* Silverface Theme Guitar: Tobacco Sunburst + Tortoiseshell Pickguard + Chrome Humbuckers */
+html[data-theme="silverface"] .guitar-body-fill {
+  fill: url(#bodySilverBurst);
+}
+html[data-theme="silverface"] .guitar-body-binding {
+  stroke: rgba(0, 0, 0, 0.4);
+}
+html[data-theme="silverface"] .body-flame-overlay {
+  opacity: 0;
+}
+html[data-theme="silverface"] .body-pickguard-layer {
+  display: block;
+}
+html[data-theme="silverface"] .pickup-ring {
+  fill: #e4e4e7;
+  stroke: #71717a;
+}
+html[data-theme="silverface"] .pickup-open-coils {
+  display: none;
+}
+html[data-theme="silverface"] .pickup-chrome-cover {
+  display: block;
+}
+html[data-theme="silverface"] .body-pot-skirt {
+  fill: #d4d4d8;
+}
+html[data-theme="silverface"] .body-pot-cap {
+  fill: #f4f4f5;
+}
+
+/* Archetype Theme Guitar: Satin Charcoal Black + Dual Black Open-Coil Humbuckers */
+html[data-theme="archetype"] .guitar-body-fill {
+  fill: url(#bodyArchetypeSatin);
+}
+html[data-theme="archetype"] .guitar-body-binding {
+  stroke: #3f434b;
+}
+html[data-theme="archetype"] .body-flame-overlay {
+  opacity: 0;
+}
+html[data-theme="archetype"] .pickup-ring {
+  fill: #18191c;
+  stroke: #32353d;
+}
+html[data-theme="archetype"] .pickup-bobbin-left,
+html[data-theme="archetype"] .pickup-bobbin-right {
+  fill: #141518;
+}
+html[data-theme="archetype"] .body-pot-skirt {
+  fill: #18191c;
+}
+html[data-theme="archetype"] .body-pot-cap {
+  fill: #2e3138;
+}
+
+/* Guitar Neck (Top=40px, Height=188px -> 4px binding + 180px wood + 4px binding) */
+.guitar-neck-outer {
+  position: absolute;
+  left: 0;
+  right: 292px;
+  top: 40px;
+  height: 188px;
+  z-index: 12;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.82);
+  border-right: 2px solid #140b06;
+}
+
+.neck-binding {
+  height: 4px;
+  width: 100%;
+  background: var(--neck-binding-bg);
+}
+.neck-binding-top {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.neck-binding-bottom {
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.55);
+}
+
+.guitar-neck-wood {
+  position: relative;
+  height: 180px;
+  background: var(--neck-wood-bg);
+  box-shadow:
+    inset 0 6px 12px rgba(0, 0, 0, 0.55),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.68);
+}
+
+.guitar-neck-row {
+  height: 30px;
+}
+
+/* Headstock Collar & Bone Nut */
+.headstock-collar {
+  position: relative;
+  height: 100%;
+  background: linear-gradient(90deg, #0d0b0a 0%, #1a1512 100%);
+  border-right: 1px solid #000000;
+  overflow: hidden;
+}
+.truss-rod-bell {
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 54px;
+  border-radius: 0 50% 50% 0;
+  background: linear-gradient(180deg, #1c1c1e 0%, #09090b 100%);
+  border: 1.5px solid #d4cfc4;
+  opacity: 0.65;
+}
+
+.guitar-bone-nut {
+  height: 100%;
+  background: linear-gradient(90deg, #cfc3ab 0%, #f5ebd6 45%, #d6c8ad 88%, #8b7e66 100%);
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.72);
+}
+html[data-theme="archetype"] .guitar-bone-nut {
+  background: linear-gradient(90deg, #27272a 0%, #3f3f46 48%, #18181b 100%);
+}
+
+/* 3D Crowned Nickel-Silver Fret Wire */
+.fret-wire-3d {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(90deg, #52525b 0%, #ffffff 42%, #cbd5e1 68%, #27272a 100%);
+  box-shadow: 1.5px 0 3px rgba(0, 0, 0, 0.75);
+}
+
+/* Mother-of-Pearl Trapezoid Inlays (Plexi) vs Pearl/Abalone Dots (Silverface & Archetype) */
+.inlay-trapezoid-only {
+  display: block;
+}
+.inlay-dots-only {
+  display: none;
+}
+html:not([data-theme="plexi"]) .inlay-trapezoid-only {
+  display: none;
+}
+html:not([data-theme="plexi"]) .inlay-dots-only {
+  display: flex;
+}
+
+.pearl-trapezoid-inlay {
+  width: 66%;
+  clip-path: polygon(10% 0%, 90% 4%, 90% 96%, 10% 100%);
+  background:
+    radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.92) 0%, transparent 55%),
+    linear-gradient(135deg, #e7e5df 0%, #fdfcf7 35%, #c7c4ba 62%, #eceae2 85%, #b5b1a6 100%);
+  opacity: 0.86;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.85);
+}
+
+.pearl-dot-inlay {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #dce4e8 48%, #8f9ba3 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.7);
+  opacity: 0.88;
+}
+
+/* Headstock String Slot Labels */
+.string-nut-badge {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  z-index: 25;
+  transition: background 0.12s ease;
+}
+.string-nut-badge:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.nut-badge-note {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e4c37e;
+}
+.nut-badge-mute {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ef4444;
+}
+.nut-badge-idx {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  color: #71717a;
+}
+
+/* Continuous 6 Guitar Strings Layer (Nut -> 15 Frets -> Pickups -> Tune-O-Matic Bridge) */
+.continuous-strings-layer {
+  position: absolute;
+  left: 48px;
+  right: 70px;
+  top: 44px;
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  z-index: 22;
+}
+.continuous-string-slot {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
 .guitar-string {
   position: relative;
   width: 100%;
   pointer-events: none;
-  transition: filter 0.1s ease;
 }
-
-/* Plain steel strings (1, 2, 3) */
 .string-plain {
-  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 55%, #64748b 100%);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+  background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 52%, #52525b 100%);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.82);
 }
-
-/* Wound strings (4, 5, 6) */
 .string-wound {
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.35) 0px,
-      rgba(255, 255, 255, 0.35) 1px,
-      rgba(15, 23, 42, 0.45) 1px,
-      rgba(15, 23, 42, 0.45) 2.5px
+      rgba(255, 255, 255, 0.42) 0px,
+      rgba(255, 255, 255, 0.42) 1px,
+      rgba(24, 24, 27, 0.58) 1px,
+      rgba(24, 24, 27, 0.58) 2.3px
     ),
-    linear-gradient(180deg, #e2e8f0 0%, #94a3b8 50%, #475569 100%);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+    linear-gradient(180deg, #e4e4e7 0%, #a1a1aa 50%, #3f3f46 100%);
+  box-shadow: 0 3.5px 4px rgba(0, 0, 0, 0.88);
 }
 
-/* String vibration animation */
 @keyframes stringVibrate {
-  0% { transform: translateY(0px); filter: brightness(1.5) drop-shadow(0 0 4px rgba(251, 191, 36, 0.8)); }
-  15% { transform: translateY(-2.5px); }
-  30% { transform: translateY(2.5px); }
-  45% { transform: translateY(-1.8px); }
-  60% { transform: translateY(1.8px); }
-  75% { transform: translateY(-1px); }
-  90% { transform: translateY(0.8px); }
+  0% { transform: translateY(0px); filter: brightness(1.45) drop-shadow(0 0 3px rgba(251, 191, 36, 0.65)); }
+  15% { transform: translateY(-2.2px); }
+  30% { transform: translateY(2.2px); }
+  45% { transform: translateY(-1.6px); }
+  60% { transform: translateY(1.6px); }
+  75% { transform: translateY(-0.9px); }
+  90% { transform: translateY(0.7px); }
   100% { transform: translateY(0px); filter: brightness(1); }
 }
-
 .vibrating {
-  animation: stringVibrate 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  animation: stringVibrate 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
-/* Strum zone metallic pickup look */
-.strum-zone-bg {
+/* Minimal, Authentic Fret & Scale Markers (does NOT cover wood like AI badges) */
+.fret-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  transition: transform 0.1s ease, box-shadow 0.12s ease;
+}
+
+/* Pressed finger position: warm machined brass/amber ring around string */
+.fret-marker.marker-fretted {
+  width: 21px;
+  height: 21px;
+  background: radial-gradient(circle, rgba(20, 14, 8, 0.88) 38%, rgba(245, 158, 11, 0.95) 68%, #fde68a 100%);
+  border: 1.5px solid #fef3c7;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.7), 0 2px 4px rgba(0, 0, 0, 0.85);
+  color: #fef3c7;
+  font-size: 9px;
+}
+
+/* Open chord string indicator at Nut */
+.fret-marker.marker-open-ring {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(251, 191, 36, 0.9);
+  background: rgba(15, 12, 8, 0.55);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+}
+
+/* Scale Root: delicate warm gold halo dot */
+.fret-marker.marker-scale-root {
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  background: rgba(217, 119, 6, 0.85);
+  border: 1px solid #fde68a;
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
+  color: #09090b;
+  font-size: 8.5px;
+}
+
+/* Scale Interval Tone: subtle inlaid translucent dot */
+.fret-marker.marker-scale-tone {
+  min-width: 10px;
+  height: 10px;
+  padding: 0 2px;
+  background: rgba(228, 228, 231, 0.28);
+  border: 1px solid rgba(253, 230, 138, 0.65);
+  color: #fef3c7;
+  font-size: 8px;
+}
+.fret-marker.marker-scale-tone:not(:empty) {
+  min-width: 16px;
+  height: 15px;
+  background: rgba(15, 12, 10, 0.78);
+}
+
+/* Laser-etched Show Notes micro-label */
+.fret-marker.marker-etched-note {
+  padding: 1px 4px;
+  background: rgba(10, 8, 6, 0.62);
+  color: rgba(231, 220, 198, 0.82);
+  font-size: 8.5px;
+}
+
+.fret-marker.is-struck {
+  transform: scale(1.26);
+}
+
+/* Interactive Pickup Strum Zone over Humbuckers */
+.pickup-strum-zone {
+  position: absolute;
+  right: 72px;
+  width: 214px;
+  top: 44px;
+  height: 180px;
+  z-index: 30;
+  cursor: ns-resize;
+  touch-action: none;
+  border-radius: 8px;
+  transition: box-shadow 0.18s ease;
+}
+.pickup-strum-zone:hover {
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.28);
+}
+.pickup-strum-hint {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Oswald', sans-serif;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: rgba(244, 244, 245, 0.55);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pickup-pick-cursor {
+  position: absolute;
+  width: 22px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  border-radius: 50% 50% 50% 10%;
+  background: radial-gradient(circle at 35% 35%, #fef3c7 0%, #d97706 75%, #78350f 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+  pointer-events: none;
+}
+
+.stage-footer-bar {
+  background: rgba(9, 9, 11, 0.78);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.stage-strum-btn {
+  padding: 4px 11px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: linear-gradient(180deg, #2b2927 0%, #1a1918 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e4e4e7;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  transition: all 0.1s ease;
+}
+.stage-strum-btn:hover {
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #ffffff;
+}
+.stage-strum-btn:active {
+  transform: translateY(1px);
+}
+
+/* ==========================================================================
+   BOTTOM HARDWARE PEDALBOARD & 3PDT STOMPBOX ENCLOSURES
+   ========================================================================== */
+
+.hw-pedal-enclosure {
+  position: relative;
+  border-radius: 10px;
+  background: var(--pedal-bg);
+  border: 1.5px solid var(--pedal-border);
+  color: var(--pedal-text);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+}
+
+.stomp-heading {
+  font-family: 'Oswald', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pedal-text);
+  opacity: 0.9;
+}
+
+.stomp-switch-label {
+  font-family: 'Oswald', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pedal-text);
+  opacity: 0.85;
+}
+
+.hw-tab-btn {
+  padding: 2px 10px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #a1a1aa;
+  transition: all 0.12s ease;
+}
+.hw-tab-btn.is-active {
+  background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+  color: #09090b;
+}
+
+/* Physical Chord Footswitch Button */
+.chord-btn {
+  position: relative;
+  padding: 7px 6px 8px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(20, 20, 22, 0.85) 0%, rgba(10, 10, 12, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+.chord-btn:hover {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+.chord-btn:active {
+  transform: translateY(1px);
+}
+.chord-btn .chord-led {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: #27272a;
+  border: 1px solid #09090b;
+  transition: all 0.12s ease;
+}
+.chord-btn.is-active {
+  border-color: #d97706;
+  box-shadow: 0 0 12px rgba(217, 119, 6, 0.25), inset 0 1px 0 rgba(251, 191, 36, 0.25);
+}
+.chord-btn.is-active .chord-led {
+  background: #fbbf24;
+  box-shadow: 0 0 7px #f59e0b, 0 0 12px rgba(245, 158, 11, 0.8);
+}
+.chord-btn .chord-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f4f4f5;
+  line-height: 1.1;
+}
+.chord-btn .kb-hint-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: #71717a;
+}
+
+/* Silverface Theme: Tactile Vintage Ivory Studio Keys for Chords (matching Concept 2!) */
+html[data-theme="silverface"] .chord-btn {
+  background: linear-gradient(180deg, #f5efe0 0%, #ded5bf 82%, #bfb49b 100%);
+  border: 1px solid #52525b;
+  box-shadow: 0 4px 5px rgba(0, 0, 0, 0.35), inset 0 1px 0 #ffffff;
+}
+html[data-theme="silverface"] .chord-btn .chord-title {
+  color: #18181b;
+}
+html[data-theme="silverface"] .chord-btn .kb-hint-badge {
+  color: #52525b;
+}
+html[data-theme="silverface"] .chord-btn.is-active {
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+  border-color: #b45309;
+  transform: translateY(1px);
+}
+
+/* 3PDT Chrome Metal Stompbox Footswitch */
+.footswitch-3pdt {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
   background:
-    radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.08) 0%, transparent 70%),
-    linear-gradient(180deg, #121620 0%, #0c0f16 100%);
+    radial-gradient(circle at 42% 38%, #ffffff 0%, #d4d4d8 32%, #52525b 54%, #e4e4e7 68%, #3f3f46 100%);
+  border: 2px solid #18181b;
+  box-shadow:
+    0 4px 7px rgba(0, 0, 0, 0.72),
+    inset 0 1px 2px rgba(255, 255, 255, 0.85);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.footswitch-3pdt:hover {
+  filter: brightness(1.08);
+}
+.footswitch-3pdt:active {
+  transform: translateY(1.5px) scale(0.95);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
 }
 
-/* Hide scrollbar cleanly on fretboard container */
+/* Recessed 7-Segment LED Display Window */
+.led-display-window {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 5px;
+  background: #070709;
+  border: 1.5px solid #27272a;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+.led-seven-seg {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ff453a;
+  text-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
+  line-height: 1;
+}
+html[data-theme="silverface"] .led-seven-seg,
+html[data-theme="archetype"] .led-seven-seg {
+  color: #f59e0b;
+  text-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
+}
+.led-unit-tag {
+  font-family: 'Oswald', sans-serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #a1a1aa;
+}
+
+.hw-kbd {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #24262b;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: #e4c37e;
+}
+
+/* Fretboard Horizontal Scrollbar */
 .fretboard-scroll::-webkit-scrollbar {
   height: 6px;
 }
 .fretboard-scroll::-webkit-scrollbar-track {
-  background: #0b0d12;
-  border-radius: 999px;
+  background: #09090b;
 }
 .fretboard-scroll::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #3f3f46;
   border-radius: 999px;
 }

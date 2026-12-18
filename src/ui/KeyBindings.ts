@@ -31,10 +31,15 @@ export class KeyBindings {
   }
 
   private bindAutoUnlock(): void {
-    const unlockAudio = (): void => {
-      this.audioEngine.init();
+    const unlockAudio = (e: Event): void => {
+      const target = e.target as HTMLElement | null;
       window.removeEventListener('pointerdown', unlockAudio);
       window.removeEventListener('keydown', unlockAudio);
+      // Let #btnPower handle its own click toggle without double-triggering
+      if (target?.closest('#btnPower')) {
+        return;
+      }
+      this.audioEngine.init();
     };
     window.addEventListener('pointerdown', unlockAudio);
     window.addEventListener('keydown', unlockAudio);
@@ -43,7 +48,14 @@ export class KeyBindings {
   private bindKeyboardShortcuts(): void {
     window.addEventListener('keydown', (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (e.repeat || target?.tagName === 'INPUT' || target?.tagName === 'SELECT') return;
+      if (
+        e.repeat ||
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'SELECT' ||
+        target?.getAttribute('role') === 'slider'
+      ) {
+        return;
+      }
 
       const key = e.key.toLowerCase();
 
@@ -62,7 +74,7 @@ export class KeyBindings {
 
       // Keys 1-6 pluck strings 6 through 1 individually
       if (key >= '1' && key <= '6') {
-        const strIndex = 6 - Number(key); // '1' -> string 6 (index 5), '6' -> string 1 (index 0)
+        const strIndex = 6 - Number(key);
         const fret = Math.max(0, this.state.fretted[strIndex]);
         this.audioEngine.pluckString(strIndex, fret);
         return;
@@ -76,7 +88,6 @@ export class KeyBindings {
           this.rackControls.selectChord(match);
         }
       } else {
-        // Fretboard riffing mode
         const idx6 = (FRET_ROW_6 as readonly string[]).indexOf(key);
         if (idx6 !== -1) {
           this.state.fretted[5] = idx6;

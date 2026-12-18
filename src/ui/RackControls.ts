@@ -5,9 +5,17 @@ import type { Metronome, MetronomeSnapshot } from '../audio/Metronome';
 import { CHORD_BANKS, type ChordDefinition } from '../theory/chords';
 import type { ScaleKey } from '../theory/scales';
 import type { TuningKey } from '../theory/tunings';
-import type { Fretboard, StudioState } from './Fretboard';
+import type { Fretboard, StudioState, StudioTheme } from './Fretboard';
+import { RotaryKnob } from './RotaryKnob';
+import { VuMeter } from './VuMeter';
 
-type SliderParamKey = 'gain' | 'tone' | 'reverb' | 'delayTime' | 'delayMix' | 'master';
+type KnobParamKey = 'gain' | 'tone' | 'reverb' | 'delayTime' | 'delayMix' | 'master';
+
+const THEME_BADGES: Record<StudioTheme, string> = {
+  plexi: 'CUSTOM PLEXI 100',
+  silverface: 'BOUTIQUE AUDIO LABS',
+  archetype: 'ARCHETYPE STUDIO',
+};
 
 export class RackControls {
   private readonly state: StudioState;
@@ -15,6 +23,10 @@ export class RackControls {
   private readonly metronome: Metronome;
   private readonly looper: Looper;
   private readonly fretboard: Fretboard;
+
+  private readonly knobs = new Map<KnobParamKey, RotaryKnob>();
+  private bpmKnob: RotaryKnob | null = null;
+  private vuMeter: VuMeter | null = null;
 
   constructor(
     state: StudioState,
@@ -31,24 +43,157 @@ export class RackControls {
   }
 
   public init(): void {
+    this.bindThemeSwitcher();
+    this.buildVuMeter();
+    this.buildAmpKnobs();
     this.bindAmpRack();
     this.bindNeckSettings();
     this.bindChordBankControls();
     this.bindMetronomeControls();
     this.bindLooperControls();
     this.bindUtilityModals();
+
+    this.applyTheme(this.state.theme);
     this.renderChordBank();
     this.applyPreset('clean');
+    this.setPowerUI(this.audioEngine.isPowered);
   }
 
-  public markAudioReady(): void {
-    const led = document.getElementById('audioLed');
-    const txt = document.getElementById('audioStatusText');
-    if (led) led.className = 'led on-emerald';
-    if (txt) txt.textContent = 'AUDIO ACTIVE';
+  public setPowerUI(isPowered: boolean): void {
+    const btnPower = document.getElementById('btnPower');
+    const powerJewel = document.getElementById('powerJewel');
+    const audioLed = document.getElementById('audioLed');
+
+    if (btnPower) {
+      btnPower.classList.toggle('is-on', isPowered);
+      btnPower.setAttribute('aria-pressed', String(isPowered));
+    }
+    if (powerJewel) {
+      powerJewel.classList.toggle('is-lit', isPowered);
+    }
+    if (audioLed) {
+      audioLed.className = isPowered ? 'hw-pin-led on-emerald' : 'hw-pin-led';
+    }
+    this.vuMeter?.setPowered(isPowered);
+  }
+
+  private bindThemeSwitcher(): void {
+    document.querySelectorAll<HTMLButtonElement>('.skin-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const skin = btn.dataset.skin as StudioTheme | undefined;
+        if (!skin) return;
+        this.applyTheme(skin);
+      });
+    });
+  }
+
+  public applyTheme(theme: StudioTheme): void {
+    this.state.theme = theme;
+    document.documentElement.dataset.theme = theme;
+
+    const badge = document.getElementById('ampModelBadge');
+    if (badge) {
+      badge.textContent = THEME_BADGES[theme];
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('.skin-btn').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.skin === theme);
+    });
+
+    try {
+      localStorage.setItem('studio-guitar-theme', theme);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+
+  private buildVuMeter(): void {
+    const slot = document.getElementById('vuMeterSlot');
+    if (!slot) return;
+    slot.innerHTML = '';
+    this.vuMeter = new VuMeter(slot, this.audioEngine);
+  }
+
+  private buildAmpKnobs(): void {
+    const row = document.getElementById('ampKnobsRow');
+    if (!row) return;
+    row.innerHTML = '';
+
+    const specs: Array<{
+      key: KnobParamKey;
+      label: string;
+      min: number;
+      max: number;
+      format: (v: number) => string;
+    }> = [
+      {
+        key: 'gain',
+        label: 'GAIN',
+        min: 0,
+        max: 100,
+        format: (v) => `${(v / 10).toFixed(1)} · ${v}%`,
+      },
+      {
+        key: 'tone',
+        label: 'TONE',
+        min: 0,
+        max: 100,
+        format: (v) => `${(v / 10).toFixed(1)} · ${v}%`,
+      },
+      {
+        key: 'reverb',
+        label: 'REVERB',
+        min: 0,
+        max: 100,
+        format: (v) => `${(v / 10).toFixed(1)} · ${v}%`,
+      },
+      {
+        key: 'delayTime',
+        label: 'DELAY',
+        min: 60,
+        max: 750,
+        format: (v) => `${v} ms`,
+      },
+      {
+        key: 'delayMix',
+        label: 'MIX',
+        min: 0,
+        max: 80,
+        format: (v) => `${v}%`,
+      },
+      {
+        key: 'master',
+        label: 'MASTER',
+        min: 0,
+        max: 100,
+        format: (v) => `${(v / 10).toFixed(1)} · ${v}%`,
+      },
+    ];
+
+    for (const spec of specs) {
+      const knob = new RotaryKnob({
+        container: row,
+        id: spec.key,
+        label: spec.label,
+        min: spec.min,
+        max: spec.max,
+        value: this.state.amp[spec.key],
+        defaultValue: this.state.amp[spec.key],
+        formatValue: spec.format,
+        onChange: (val) => {
+          this.state.amp[spec.key] = val;
+          this.audioEngine.updateAmpParams(this.state.amp);
+        },
+      });
+      this.knobs.set(spec.key, knob);
+    }
   }
 
   private bindAmpRack(): void {
+    document.getElementById('btnPower')?.addEventListener('click', () => {
+      this.audioEngine.togglePower();
+    });
+
     document.querySelectorAll<HTMLButtonElement>('.preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const preset = btn.dataset.preset as PresetKey | undefined;
@@ -58,28 +203,8 @@ export class RackControls {
       });
     });
 
-    this.bindSlider('ctrlGain', 'valGain', 'gain', '%');
-    this.bindSlider('ctrlTone', 'valTone', 'tone', '%');
-    this.bindSlider('ctrlReverb', 'valReverb', 'reverb', '%');
-    this.bindSlider('ctrlDelayTime', 'valDelayTime', 'delayTime', 'ms');
-    this.bindSlider('ctrlDelayMix', 'valDelayMix', 'delayMix', '%');
-    this.bindSlider('ctrlMaster', 'valMaster', 'master', '%');
-
     document.getElementById('btnPalmMute')?.addEventListener('click', () => {
       this.togglePalmMute();
-    });
-  }
-
-  private bindSlider(id: string, valId: string, paramKey: SliderParamKey, suffix: string): void {
-    const el = document.getElementById(id) as HTMLInputElement | null;
-    const valEl = document.getElementById(valId);
-    if (!el || !valEl) return;
-
-    el.addEventListener('input', () => {
-      const v = Number(el.value);
-      this.state.amp[paramKey] = v;
-      valEl.textContent = `${v}${suffix}`;
-      this.audioEngine.updateAmpParams(this.state.amp);
     });
   }
 
@@ -100,31 +225,24 @@ export class RackControls {
     };
     this.state.amp = updatedAmp;
 
-    // Sync UI sliders
-    this.setSliderUI('ctrlGain', 'valGain', p.gain, '%');
-    this.setSliderUI('ctrlTone', 'valTone', p.tone, '%');
-    this.setSliderUI('ctrlReverb', 'valReverb', p.reverb, '%');
-    this.setSliderUI('ctrlDelayTime', 'valDelayTime', p.delayTime, 'ms');
-    this.setSliderUI('ctrlDelayMix', 'valDelayMix', p.delayMix, '%');
+    // Sync 3D Rotary Knobs
+    this.knobs.get('gain')?.setValue(p.gain, true);
+    this.knobs.get('tone')?.setValue(p.tone, true);
+    this.knobs.get('reverb')?.setValue(p.reverb, true);
+    this.knobs.get('delayTime')?.setValue(p.delayTime, true);
+    this.knobs.get('delayMix')?.setValue(p.delayMix, true);
 
-    // Highlight active preset button
+    // Highlight active channel push-button & jewel LED
     document.querySelectorAll<HTMLButtonElement>('.preset-btn').forEach((btn) => {
       const isActive = btn.dataset.preset === presetKey;
-      const led = btn.querySelector('.led');
-      btn.classList.toggle('border-amber-500', isActive);
-      btn.classList.toggle('bg-amber-500/10', isActive);
-      btn.classList.toggle('text-white', isActive);
-      if (led) led.className = isActive ? 'led on-amber' : 'led';
+      btn.classList.toggle('is-active', isActive);
+      const led = btn.parentElement?.querySelector('.channel-led');
+      if (led) {
+        led.classList.toggle('is-lit', isActive);
+      }
     });
 
     this.audioEngine.updateAmpParams(this.state.amp);
-  }
-
-  private setSliderUI(id: string, valId: string, value: number, suffix: string): void {
-    const el = document.getElementById(id) as HTMLInputElement | null;
-    const valEl = document.getElementById(valId);
-    if (el) el.value = String(value);
-    if (valEl) valEl.textContent = `${value}${suffix}`;
   }
 
   public togglePalmMute(): void {
@@ -133,10 +251,12 @@ export class RackControls {
 
     const btn = document.getElementById('btnPalmMute');
     const led = document.getElementById('ledPalmMute');
-    if (led) led.className = this.state.palmMute ? 'led on-red' : 'led';
+    if (led) {
+      led.classList.toggle('is-lit', this.state.palmMute);
+    }
     if (btn) {
-      btn.classList.toggle('border-red-500', this.state.palmMute);
-      btn.classList.toggle('text-red-300', this.state.palmMute);
+      btn.classList.toggle('is-active', this.state.palmMute);
+      btn.setAttribute('aria-pressed', String(this.state.palmMute));
     }
   }
 
@@ -164,7 +284,7 @@ export class RackControls {
     document.getElementById('btnShowNotes')?.addEventListener('click', () => {
       this.state.showNotes = !this.state.showNotes;
       const led = document.getElementById('ledShowNotes');
-      if (led) led.className = this.state.showNotes ? 'led on-amber' : 'led';
+      if (led) led.className = this.state.showNotes ? 'hw-pin-led on-amber' : 'hw-pin-led';
       this.fretboard.updateVisuals();
     });
 
@@ -181,23 +301,15 @@ export class RackControls {
 
     tabOpen?.addEventListener('click', () => {
       this.state.chordTab = 'open';
-      tabOpen.className =
-        'chord-tab px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition';
-      if (tabPower) {
-        tabPower.className =
-          'chord-tab px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 transition';
-      }
+      tabOpen.classList.add('is-active');
+      tabPower?.classList.remove('is-active');
       this.renderChordBank();
     });
 
     tabPower?.addEventListener('click', () => {
       this.state.chordTab = 'power';
-      tabPower.className =
-        'chord-tab px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition';
-      if (tabOpen) {
-        tabOpen.className =
-          'chord-tab px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-slate-400 border border-slate-700 hover:text-slate-200 transition';
-      }
+      tabPower.classList.add('is-active');
+      tabOpen?.classList.remove('is-active');
       this.renderChordBank();
     });
 
@@ -210,8 +322,8 @@ export class RackControls {
       if (kbLetterHint) {
         kbLetterHint.innerHTML =
           this.state.kbMode === 'chords'
-            ? `<kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono-tech">Q–P / A–L</kbd> Trigger Active Bank Chords`
-            : `<kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono-tech">Z–N / A–L / Q–P</kbd> Play Frets on Strings 6, 5, 4`;
+            ? `<kbd class="hw-kbd">Q–T / A–G</kbd> Trigger Active Chords`
+            : `<kbd class="hw-kbd">Z–N / A–L / Q–P</kbd> Play Frets on Strings 6, 5, 4`;
       }
       this.renderChordBank();
     });
@@ -226,12 +338,13 @@ export class RackControls {
 
     chords.forEach((chord) => {
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.dataset.chord = chord.name;
-      btn.className =
-        'chord-btn relative py-2 px-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition flex flex-col items-center justify-center active:scale-95';
+      btn.className = 'chord-btn';
       btn.innerHTML = `
-        <span>${chord.name}</span>
-        <span class="kb-hint-badge text-[9px] font-mono-tech text-slate-500 mt-0.5 ${
+        <span class="chord-led"></span>
+        <span class="chord-title">${chord.name}</span>
+        <span class="kb-hint-badge ${
           this.state.showKeyHints && this.state.kbMode === 'chords' ? '' : 'hidden'
         }">[${chord.key}]</span>
       `;
@@ -250,44 +363,63 @@ export class RackControls {
   }
 
   private bindMetronomeControls(): void {
-    const ctrlBpm = document.getElementById('ctrlBpm') as HTMLInputElement | null;
     const bpmDisplay = document.getElementById('bpmDisplay');
+    const knobSlot = document.getElementById('metronomeKnobSlot');
+
+    if (knobSlot) {
+      knobSlot.innerHTML = '';
+      this.bpmKnob = new RotaryKnob({
+        container: knobSlot,
+        id: 'bpm',
+        label: 'SPEED',
+        min: 40,
+        max: 240,
+        value: this.metronome.getBpm(),
+        defaultValue: 110,
+        formatValue: (v) => `${v} BPM`,
+        onChange: (val) => {
+          this.metronome.setBpm(val);
+        },
+      });
+    }
 
     this.metronome.setOnUpdate((snapshot: MetronomeSnapshot) => {
       const led = document.getElementById('ledMetronome');
       const txt = document.getElementById('txtMetronome');
 
-      if (ctrlBpm) ctrlBpm.value = String(snapshot.bpm);
-      if (bpmDisplay) bpmDisplay.textContent = `${snapshot.bpm} BPM`;
+      if (bpmDisplay) bpmDisplay.textContent = String(snapshot.bpm);
+      if (this.bpmKnob && this.bpmKnob.getValue() !== snapshot.bpm) {
+        this.bpmKnob.setValue(snapshot.bpm);
+      }
 
       if (snapshot.isRunning) {
-        if (led) led.className = 'led on-emerald';
-        if (txt) txt.textContent = 'Stop';
+        if (led) led.className = 'hw-pin-led on-emerald';
+        if (txt) txt.textContent = 'STOP';
         if (snapshot.activeBeat !== null) {
           for (let i = 0; i < 4; i++) {
             const beatLed = document.getElementById(`beatLed${i}`);
             if (beatLed) {
               beatLed.className =
-                i === snapshot.activeBeat ? (i === 0 ? 'led on-amber' : 'led on-cyan') : 'led';
+                i === snapshot.activeBeat
+                  ? i === 0
+                    ? 'hw-pin-led on-red'
+                    : 'hw-pin-led on-amber'
+                  : 'hw-pin-led';
             }
           }
         }
       } else {
-        if (led) led.className = 'led';
-        if (txt) txt.textContent = 'Start';
+        if (led) led.className = 'hw-pin-led';
+        if (txt) txt.textContent = 'START';
         for (let i = 0; i < 4; i++) {
           const beatLed = document.getElementById(`beatLed${i}`);
-          if (beatLed) beatLed.className = 'led';
+          if (beatLed) beatLed.className = 'hw-pin-led';
         }
       }
     });
 
     document.getElementById('btnMetronome')?.addEventListener('click', () => {
       this.metronome.toggle();
-    });
-
-    ctrlBpm?.addEventListener('input', () => {
-      this.metronome.setBpm(Number(ctrlBpm.value));
     });
 
     document.getElementById('btnTapTempo')?.addEventListener('click', () => {
@@ -299,24 +431,24 @@ export class RackControls {
     this.looper.setOnUpdate((snapshot: LooperSnapshot) => {
       const led = document.getElementById('ledLooper');
       const status = document.getElementById('looperStatus');
-      const btnRec = document.getElementById('btnLoopRec');
-      const btnPlay = document.getElementById('btnLoopPlay');
+      const lblRec = document.getElementById('lblLoopRec');
+      const lblPlay = document.getElementById('lblLoopPlay');
 
       if (snapshot.isRecording) {
-        if (led) led.className = 'led on-red';
-        if (status) status.textContent = `REC • ${snapshot.eventCount} NOTES`;
-        if (btnRec) btnRec.textContent = '■ Stop';
-        if (btnPlay) btnPlay.textContent = '▶ Loop';
+        if (led) led.className = 'hw-pin-led on-red';
+        if (status) status.textContent = `REC · ${snapshot.eventCount} NOTES`;
+        if (lblRec) lblRec.textContent = 'STOP';
+        if (lblPlay) lblPlay.textContent = 'LOOP';
       } else if (snapshot.isPlaying) {
-        if (led) led.className = 'led on-emerald';
-        if (status) status.textContent = `LOOPING • ${(snapshot.duration / 1000).toFixed(1)}s`;
-        if (btnRec) btnRec.textContent = '● Rec';
-        if (btnPlay) btnPlay.textContent = '■ Stop';
+        if (led) led.className = 'hw-pin-led on-emerald';
+        if (status) status.textContent = `LOOP · ${(snapshot.duration / 1000).toFixed(1)}s`;
+        if (lblRec) lblRec.textContent = 'REC';
+        if (lblPlay) lblPlay.textContent = 'STOP';
       } else {
-        if (led) led.className = 'led';
-        if (status) status.textContent = `IDLE • ${snapshot.eventCount} NOTES`;
-        if (btnRec) btnRec.textContent = '● Rec';
-        if (btnPlay) btnPlay.textContent = '▶ Loop';
+        if (led) led.className = 'hw-pin-led';
+        if (status) status.textContent = `IDLE · ${snapshot.eventCount} NOTES`;
+        if (lblRec) lblRec.textContent = 'REC';
+        if (lblPlay) lblPlay.textContent = 'LOOP';
       }
     });
 
@@ -336,7 +468,7 @@ export class RackControls {
       this.state.showKeyHints = !this.state.showKeyHints;
       const led = document.getElementById('ledKeyHints');
       const bar = document.getElementById('keyHintsBar');
-      if (led) led.className = this.state.showKeyHints ? 'led on-cyan' : 'led';
+      if (led) led.className = this.state.showKeyHints ? 'hw-pin-led on-warm' : 'hw-pin-led';
       if (bar) bar.classList.toggle('hidden', !this.state.showKeyHints);
       this.renderChordBank();
     });

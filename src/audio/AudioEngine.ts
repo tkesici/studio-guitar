@@ -10,7 +10,7 @@ interface ActiveVoice {
 export type StrumDirection = 'down' | 'up';
 
 export interface AudioEngineCallbacks {
-  onReady?: () => void;
+  onPowerChange?: (isPowered: boolean) => void;
   onVisualPluck?: (stringIdx: number, fret: number, midiNote: number) => void;
   onRecordEvent?: (
     stringIdx: number,
@@ -25,6 +25,7 @@ export class AudioEngine {
   private ctx: AudioContext | null = null;
   private effectsRack: EffectsRack | null = null;
   public isReady = false;
+  public isPowered = false;
 
   private readonly bufferCache = new Map<string, AudioBuffer>();
   private readonly activeVoices: Array<ActiveVoice | null> = [null, null, null, null, null, null];
@@ -63,10 +64,19 @@ export class AudioEngine {
     }
   }
 
+  public getOutputLevel(): number {
+    if (!this.isReady || !this.isPowered || !this.effectsRack) return 0;
+    return this.effectsRack.getOutputLevel();
+  }
+
   public init(): void {
     if (this.ctx) {
       if (this.ctx.state === 'suspended') {
         void this.ctx.resume();
+      }
+      if (!this.isPowered) {
+        this.isPowered = true;
+        this.callbacks.onPowerChange?.(true);
       }
       return;
     }
@@ -79,11 +89,70 @@ export class AudioEngine {
       this.effectsRack = new EffectsRack(this.ctx);
 
       this.isReady = true;
+      this.isPowered = true;
       this.effectsRack.updateParams(this.ampParams);
-      this.callbacks.onReady?.();
+      this.callbacks.onPowerChange?.(true);
     } catch (err) {
       console.error('Web Audio initialization error:', err);
     }
+  }
+
+  /**
+   * Toggle physical amp power switch (initializes or suspends/resumes AudioContext with subtle mechanical switch click)
+   */
+  public togglePower(): boolean {
+    if (!this.ctx) {
+      this.init();
+      this.playSwitchThump(true);
+      return this.isPowered;
+    }
+
+    if (this.isPowered) {
+      this.isPowered = false;
+      this.stopAllVoices();
+      void this.ctx.suspend();
+      this.callbacks.onPowerChange?.(false);
+    } else {
+      this.isPowered = true;
+      void this.ctx.resume().then(() => {
+        this.playSwitchThump(true);
+      });
+      this.callbacks.onPowerChange?.(true);
+    }
+    return this.isPowered;
+  }
+
+  private stopAllVoices(): void {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    for (let i = 0; i < this.activeVoices.length; i++) {
+      const v = this.activeVoices[i];
+      if (v) {
+        try {
+          v.gain.gain.setValueAtTime(0.0001, now);
+          v.src.stop(now + 0.01);
+        } catch {
+          // Ignore stopped source
+        }
+        this.activeVoices[i] = null;
+      }
+    }
+  }
+
+  private playSwitchThump(poweringOn: boolean): void {
+    if (!this.ctx || !this.isReady) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(poweringOn ? 95 : 65, now);
+    osc.frequency.exponentialRampToValueAtTime(32, now + 0.045);
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
   }
 
   /**
@@ -130,7 +199,6 @@ export class AudioEngine {
     for (let i = 0; i < length; i++) {
       const current = ring[ptr];
       const next = ring[(ptr + 1) % N];
-      // Karplus-Strong lowpass averaging filter
       let avg = (current + next) * 0.5 * decay;
       if (palmMute) {
         avg = avg * 0.72 + lastOut * 0.28;
@@ -147,7 +215,6 @@ export class AudioEngine {
       output[length - 1 - i] *= i / fadeSamples;
     }
 
-    // Keep cache size reasonable
     if (this.bufferCache.size > 260) {
       const firstKey = this.bufferCache.keys().next().value;
       if (firstKey !== undefined) {
@@ -211,7 +278,6 @@ export class AudioEngine {
       }, delayMs);
     }
 
-    // Record to looper if recording and played live directly
     if (scheduleTime === null) {
       this.callbacks.onRecordEvent?.(stringIdx, fret, velocity, pm, 0);
     }
@@ -219,7 +285,6 @@ export class AudioEngine {
 
   /**
    * Strum all unmuted fretted strings with realistic stagger
-   * direction: 'down' (String 6 -> String 1) or 'up' (String 1 -> String 6)
    */
   public strum(fretted: readonly number[], direction: StrumDirection = 'down'): void {
     this.init();

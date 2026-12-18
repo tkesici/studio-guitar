@@ -1,6 +1,6 @@
-# Studio Guitar — Interactive Web Audio Guitar
+# Studio Guitar — Boutique Amp & Physical Modeling Guitar
 
-An interactive, zero-sample physical-modeling web guitar built with **TypeScript**, **Vite**, **Tailwind CSS**, and the **Web Audio API**. It synthesizes realistic plucked strings in real time using the Karplus-Strong algorithm and routes them through a full guitar amp and effects rack right in the browser.
+An interactive, zero-sample physical-modeling web electric guitar and boutique amplifier plugin built with **TypeScript**, **Vite**, **Tailwind CSS**, and the **Web Audio API**. It synthesizes realistic plucked strings in real time using the Karplus-Strong algorithm and routes them through a skeuomorphic guitar amp, live Analog VU Meter, and stompbox pedalboard right in the browser.
 
 **Live Demo:** [https://tkesici.github.io/studio-guitar/](https://tkesici.github.io/studio-guitar/)
 
@@ -8,19 +8,23 @@ An interactive, zero-sample physical-modeling web guitar built with **TypeScript
 
 ## Features
 
+- **3 Switchable Boutique Hardware Finishes:**
+  - **Plexi Gold *(Default)*:** Textured black Tolex cabinet, brushed brass faceplate, illuminated red square mains rocker switch, bound rosewood neck with mother-of-pearl trapezoid inlays, Cherry Sunburst flamed maple body, and open-coil Zebra humbuckers.
+  - **Silver Boutique:** Walnut wood side cheeks, woven silverface grill cloth, brushed titanium/silver faceplate, tobacco sunburst body with tortoiseshell pickguard, chrome-covered humbuckers, and tactile vintage ivory chord keys.
+  - **Dark Archetype:** 19" matte black anodized aluminum rack unit, black-and-bronze rotary knobs, ebony fretboard, and satin charcoal carved archtop body with dual black open-coil humbuckers.
 - **Karplus-Strong String Synthesis:** Polyphonic 6-string physical modeling with pitch-compensated decay, natural string choking, and zero external audio samples.
-- **Amp & FX Rack:**
-  - **5 Amp Presets:** `Clean`, `Acoustic`, `Crunch`, `High-Gain Metal`, and `Lead`
-  - **Signal Chain:** Pre-drive gain, `4x` oversampled asymmetric `WaveShaper` overdrive, mid-scoop peaking EQ, cabinet low-pass simulation, variable Tone filter, feedback Delay, procedural stereo Convolution Reverb, and Master Dynamics Compressor
-  - **Palm Mute:** Instant tight damping mode (`[M]`) for percussive riffing
-- **15-Fret Interactive Fretboard & Strum Zone:**
-  - Click or drag across frets and strings, or drag vertically across the dedicated **Strum Zone** pad
-  - **5 Guitar Tunings:** Standard (`E A D G B E`), Drop D, Eb Standard, D Standard, and Drop C
-  - **Scale Visualizer:** Minor Pentatonic, Natural Minor, Major (Ionian), Blues, and Harmonic Minor across all 12 root notes, plus optional note-name labels
-- **Chord & Power Chord Bank:** 10 Open Chords (`E`, `Em`, `A`, `Am`, `D`, `Dm`, `G`, `C`, `F`, `B7`) and 8 Power Chords (`E5`–`D5`) with instant fretboard voicing.
-- **Metronome & Riff Looper:**
-  - **4/4 Metronome:** 40–240 BPM range, accented beat-1 click, 4-LED visual beat tracker, and Tap Tempo
-  - **Riff Looper:** Record live notes and strums with Palm Mute state preserved, loop seamlessly, and jam over your own backing riff
+- **Tactile Boutique Amp & FX Rack:**
+  - **3D Rotary Potentiometers:** Drag vertically (`Shift` for fine precision), scroll with the mouse wheel, or double-click to reset (`GAIN`, `TONE`, `REVERB`, `DELAY`, `MIX`, `MASTER`).
+  - **Live Moving-Coil Analog VU Meter:** Driven in real time by a Web Audio `AnalyserNode` with warm incandescent backlight and peak overload LED.
+  - **Mechanical Hardware Switches:** Mains `POWER` switch, chrome bat-handle `PALM MUTE` toggle (`[M]`), and 5 turned-metal channel switches (`Clean`, `Acoustic`, `Crunch`, `Metal`, `Lead`).
+- **Continuous 15-Fret Neck & Pickup Strumming:**
+  - Logarithmically tapered 15-fret neck seamlessly joined to a sculpted electric guitar body cutaway, dual humbucker pickups, and Tune-O-Matic bridge.
+  - Click or drag across frets on the neck, or swipe vertically directly over the **humbucker pickups** to strum the strings naturally.
+  - **5 Tunings & 5 Scale Overlays** with minimal, non-intrusive inlays and optional laser-etched note names.
+- **Hardware Pedalboard, Metronome & Riff Looper:**
+  - **Chord Footswitch Bank:** 10 Open Chords and 8 Power Chords with jewel status LEDs.
+  - **Metronome Stompbox:** 40–240 BPM rotary speed knob, 7-segment LED display, 4 beat LEDs, and 3PDT metal `TAP` & `START` footswitches.
+  - **Riff Looper Stompbox:** Record live notes and strums with Palm Mute state preserved, loop seamlessly, and jam over your own backing riff.
 
 ---
 
@@ -37,8 +41,6 @@ An interactive, zero-sample physical-modeling web guitar built with **TypeScript
 | `A` – `L` | *(FRETS mode)* Play frets `0`–`8` on String 5 |
 | `Q` – `P` | *(FRETS mode)* Play frets `0`–`9` on String 4 |
 
-> Toggle between **CHORDS** and **FRETS** keyboard modes anytime using the **KB Letters** button in the Chord Bank panel.
-
 ---
 
 ## Project Structure
@@ -49,10 +51,10 @@ studio-guitar/
 ├── vite.config.ts
 ├── src/
 │   ├── main.ts               # Application bootstrap & module wiring
-│   ├── style.css             # Tailwind directives & custom studio hardware styles
+│   ├── style.css             # 3 hardware skin themes & skeuomorphic studio styling
 │   ├── audio/
-│   │   ├── AudioEngine.ts    # Karplus-Strong synthesis & 6-string voice engine
-│   │   ├── EffectsRack.ts    # Overdrive, cab EQ, tone, delay, reverb & compressor
+│   │   ├── AudioEngine.ts    # Karplus-Strong synthesis, power control & 6-string voices
+│   │   ├── EffectsRack.ts    # Overdrive, cab EQ, tone, delay, reverb, compressor & VU analyser
 │   │   ├── AmpPresets.ts     # Amp tone preset definitions & types
 │   │   ├── Metronome.ts      # 4/4 beat scheduler & tap tempo calculator
 │   │   └── Looper.ts         # Real-time riff event recorder & loop scheduler
@@ -61,8 +63,10 @@ studio-guitar/
 │   │   ├── scales.ts         # Scale interval definitions
 │   │   └── chords.ts         # Open & power chord voicings
 │   └── ui/
-│       ├── Fretboard.ts      # 15-fret neck renderer, animations & strum pad
-│       ├── RackControls.ts   # Amp controls, chord bank, metronome & looper UI
+│       ├── Fretboard.ts      # Tapered 15-fret neck, sculpted guitar body & pickup strumming
+│       ├── RackControls.ts   # Skin switcher, amp controls, chord pedals, metronome & looper
+│       ├── RotaryKnob.ts     # 3D interactive rotary potentiometer control
+│       ├── VuMeter.ts        # Real-time ballistic moving-coil Analog VU Meter
 │       └── KeyBindings.ts    # Computer keyboard playability & audio unlock
 └── .github/workflows/
     └── deploy.yml            # Automatic GitHub Pages build & deployment
@@ -72,22 +76,10 @@ studio-guitar/
 
 ## Local Setup & Development
 
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) v18 or newer
-- `npm` v9 or newer
-
-### Installation
-
 ```bash
 git clone https://github.com/tkesici/studio-guitar.git
 cd studio-guitar
 npm install
-```
-
-### Start Development Server
-
-```bash
 npm run dev
 ```
 
