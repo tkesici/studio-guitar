@@ -1,7 +1,7 @@
 import type { AudioEngine } from '../audio/AudioEngine';
 
 /**
- * Authentic Moving-Coil Analog VU Meter driven by Web Audio AnalyserNode
+ * Vintage Round Molded-Bakelite Moving-Coil Analog VU Meter
  */
 export class VuMeter {
   private readonly container: HTMLElement;
@@ -11,7 +11,7 @@ export class VuMeter {
   private needleEl!: SVGGElement;
   private peakLedEl!: SVGCircleElement;
 
-  private currentAngle = -44; // Resting unpowered angle
+  private currentAngle = -42;
   private isPowered = false;
   private rafId: number | null = null;
 
@@ -31,24 +31,21 @@ export class VuMeter {
     this.rootEl = document.createElement('div');
     this.rootEl.className = 'vu-meter-housing';
 
-    // Build VU scale markings from -40deg to +40deg around pivot (90, 96), radius 64
     const marks: Array<{ label: string; angle: number; red?: boolean; major?: boolean }> = [
-      { label: '-20', angle: -38, major: true },
-      { label: '', angle: -30 },
-      { label: '-10', angle: -22, major: true },
-      { label: '-7', angle: -13, major: true },
-      { label: '-5', angle: -5, major: true },
-      { label: '-3', angle: 4, major: true },
-      { label: '-1', angle: 12 },
-      { label: '0', angle: 18, major: true },
-      { label: '+1', angle: 25, red: true },
-      { label: '+2', angle: 32, red: true },
-      { label: '+3', angle: 39, red: true, major: true },
+      { label: '20', angle: -38, major: true },
+      { label: '10', angle: -23, major: true },
+      { label: '7', angle: -13 },
+      { label: '5', angle: -4, major: true },
+      { label: '3', angle: 6 },
+      { label: '0', angle: 17, major: true },
+      { label: '1', angle: 25, red: true },
+      { label: '2', angle: 32, red: true },
+      { label: '3', angle: 39, red: true, major: true },
     ];
 
-    const px = 90;
-    const py = 104;
-    const rArc = 68;
+    const px = 60;
+    const py = 86;
+    const rArc = 46;
 
     const polar = (deg: number, r: number): { x: string; y: string } => {
       const rad = ((deg - 90) * Math.PI) / 180;
@@ -59,85 +56,94 @@ export class VuMeter {
     };
 
     const normalStart = polar(-38, rArc);
-    const normalEnd = polar(18, rArc);
-    const redStart = polar(18, rArc);
+    const normalEnd = polar(17, rArc);
+    const redStart = polar(17, rArc);
     const redEnd = polar(39, rArc);
 
     let scaleSvg = `
       <path d="M ${normalStart.x} ${normalStart.y} A ${rArc} ${rArc} 0 0 1 ${normalEnd.x} ${normalEnd.y}"
-            fill="none" stroke="var(--vu-ink)" stroke-width="1.3" />
+            fill="none" stroke="var(--vu-ink)" stroke-width="1.2" />
       <path d="M ${redStart.x} ${redStart.y} A ${rArc} ${rArc} 0 0 1 ${redEnd.x} ${redEnd.y}"
-            fill="none" stroke="#c81e1e" stroke-width="2.6" />
+            fill="none" stroke="#c81e1e" stroke-width="2.4" />
     `;
 
     for (const m of marks) {
-      const inner = polar(m.angle, rArc - (m.major ? 5.5 : 3.5));
-      const outer = polar(m.angle, rArc + (m.major ? 3.5 : 2));
+      const inner = polar(m.angle, rArc - (m.major ? 4.2 : 2.5));
+      const outer = polar(m.angle, rArc + (m.major ? 3 : 1.8));
       const color = m.red ? '#c81e1e' : 'var(--vu-ink)';
       scaleSvg += `<line x1="${inner.x}" y1="${inner.y}" x2="${outer.x}" y2="${outer.y}" stroke="${color}" stroke-width="${
-        m.major ? '1.35' : '0.9'
+        m.major ? '1.25' : '0.85'
       }" />`;
       if (m.label) {
-        const txtPos = polar(m.angle, rArc + 11);
+        const txtPos = polar(m.angle, rArc + 8.5);
         scaleSvg += `<text x="${txtPos.x}" y="${txtPos.y}" text-anchor="middle" dominant-baseline="middle" fill="${color}" class="vu-scale-text">${m.label}</text>`;
       }
     }
 
     this.rootEl.innerHTML = `
-      <div class="vu-meter-bezel">
-        <svg viewBox="0 0 180 108" class="w-full h-full select-none">
+      <div class="vu-round-bezel">
+        <svg viewBox="0 0 120 120" class="w-full h-full select-none">
           <defs>
-            <radialGradient id="vuFaceWarm" cx="50%" cy="12%" r="88%">
+            <radialGradient id="vuRoundFace" cx="50%" cy="32%" r="65%">
               <stop offset="0%" stop-color="var(--vu-face-hi)" />
-              <stop offset="65%" stop-color="var(--vu-face-mid)" />
+              <stop offset="68%" stop-color="var(--vu-face-mid)" />
               <stop offset="100%" stop-color="var(--vu-face-lo)" />
             </radialGradient>
-            <linearGradient id="vuGlassReflect" x1="0%" y1="0%" x2="35%" y2="100%">
-              <stop offset="0%" stop-color="rgba(255,255,255,0.22)" />
-              <stop offset="42%" stop-color="rgba(255,255,255,0.04)" />
-              <stop offset="43%" stop-color="rgba(255,255,255,0)" />
-              <stop offset="100%" stop-color="rgba(0,0,0,0.18)" />
+            <linearGradient id="vuBakeliteRim" x1="15%" y1="5%" x2="85%" y2="95%">
+              <stop offset="0%" stop-color="#4b4d52" />
+              <stop offset="30%" stop-color="#1e1f23" />
+              <stop offset="75%" stop-color="#0d0e10" />
+              <stop offset="100%" stop-color="#2a2b30" />
             </linearGradient>
-            <clipPath id="vuWindowClip">
-              <rect x="6" y="6" width="168" height="96" rx="10" />
+            <linearGradient id="vuRoundGlass" x1="15%" y1="0%" x2="70%" y2="100%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.32)" />
+              <stop offset="36%" stop-color="rgba(255,255,255,0.06)" />
+              <stop offset="38%" stop-color="rgba(255,255,255,0)" />
+              <stop offset="100%" stop-color="rgba(0,0,0,0.25)" />
+            </linearGradient>
+            <clipPath id="vuRoundClip">
+              <circle cx="60" cy="60" r="46.5" />
             </clipPath>
           </defs>
 
-          <g clip-path="url(#vuWindowClip)">
-            <!-- Illuminated Face -->
-            <rect x="6" y="6" width="168" height="96" fill="url(#vuFaceWarm)" class="vu-face-bg" />
+          <!-- Outer Molded Bakelite Circular Bezel -->
+          <circle cx="60" cy="60" r="56" fill="url(#vuBakeliteRim)" stroke="#08080a" stroke-width="1.5" />
+          <circle cx="60" cy="60" r="49.5" fill="#09090b" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" />
 
-            <!-- Warm Tungsten Lamp Halo (active when powered) -->
-            <ellipse cx="90" cy="14" rx="76" ry="38" fill="rgba(255, 196, 86, 0.28)" class="vu-lamp-glow" />
+          <!-- Recessed Circular Dial Window -->
+          <g clip-path="url(#vuRoundClip)">
+            <circle cx="60" cy="60" r="47" fill="url(#vuRoundFace)" class="vu-face-bg" />
+
+            <!-- Warm Amber Lamp Glow from Top -->
+            <ellipse cx="60" cy="24" rx="44" ry="26" fill="rgba(255, 190, 72, 0.34)" class="vu-lamp-glow" />
 
             <!-- Printed VU Legend -->
-            <text x="90" y="67" text-anchor="middle" fill="var(--vu-ink)" class="vu-title-text">VU</text>
-            <text x="90" y="77" text-anchor="middle" fill="var(--vu-ink-muted)" class="vu-sub-text">OUTPUT LEVEL dB</text>
+            <text x="60" y="65" text-anchor="middle" fill="var(--vu-ink)" class="vu-title-text">VU</text>
 
-            <!-- Scale Arc & Ticks -->
+            <!-- Scale Arc -->
             ${scaleSvg}
 
-            <!-- Peak Overload LED -->
-            <circle cx="155" cy="22" r="3.4" fill="#3b1212" stroke="rgba(0,0,0,0.45)" stroke-width="0.9" class="vu-peak-led" />
-            <text x="155" y="31" text-anchor="middle" fill="var(--vu-ink-muted)" style="font-size: 5.5px; font-weight: 700; letter-spacing: 0.06em;">PEAK</text>
+            <!-- Peak LED -->
+            <circle cx="88" cy="58" r="2.7" fill="#3b1212" stroke="rgba(0,0,0,0.45)" stroke-width="0.7" class="vu-peak-led" />
 
-            <!-- Moving Coil Needle Shadow + Needle -->
-            <g class="vu-needle" style="transform-origin: 90px 104px; transform: rotate(-44deg);">
-              <line x1="91.5" y1="104" x2="91.5" y2="23" stroke="rgba(0,0,0,0.22)" stroke-width="1.6" stroke-linecap="round" />
-              <line x1="90" y1="104" x2="90" y2="21" stroke="var(--vu-needle)" stroke-width="1.5" stroke-linecap="round" />
+            <!-- Moving Coil Needle + Shadow -->
+            <g class="vu-needle" style="transform-origin: 60px 86px; transform: rotate(-42deg);">
+              <line x1="61.3" y1="86" x2="61.3" y2="28" stroke="rgba(0,0,0,0.22)" stroke-width="1.4" stroke-linecap="round" />
+              <line x1="60" y1="86" x2="60" y2="26.5" stroke="var(--vu-needle)" stroke-width="1.35" stroke-linecap="round" />
             </g>
 
-            <!-- Bottom Mechanical Pivot Shroud -->
-            <circle cx="90" cy="105" r="15" fill="#18181b" stroke="#3f3f46" stroke-width="1.2" />
-            <circle cx="90" cy="105" r="5" fill="#52525b" />
+            <!-- Lower Bakelite Movement Shroud -->
+            <path d="M 22,94 Q 60,74 98,94 L 106,112 L 14,112 Z" fill="#17171a" stroke="#2e2f34" stroke-width="1" />
+            <circle cx="60" cy="94" r="4.2" fill="#3f3f46" stroke="#18181b" stroke-width="1" />
+            <line x1="57.5" y1="94" x2="62.5" y2="94" stroke="#18181b" stroke-width="1" />
 
-            <!-- Inner Shadow & Curved Glass Reflection -->
-            <rect x="6" y="6" width="168" height="96" rx="10" fill="url(#vuGlassReflect)" pointer-events="none" />
-            <rect x="6.5" y="6.5" width="167" height="95" rx="9.5" fill="none" stroke="rgba(0,0,0,0.55)" stroke-width="2.2" pointer-events="none" />
+            <!-- Curved Glass Glare & Inner Rim Shadow -->
+            <circle cx="60" cy="60" r="46.5" fill="url(#vuRoundGlass)" pointer-events="none" />
+            <circle cx="60" cy="60" r="46.5" fill="none" stroke="rgba(0,0,0,0.58)" stroke-width="3.2" pointer-events="none" />
           </g>
         </svg>
       </div>
-      <div class="hw-knob-label">OUTPUT VU</div>
+      <div class="hw-knob-label">OUTPUT LEVEL</div>
     `;
 
     this.needleEl = this.rootEl.querySelector<SVGGElement>('.vu-needle')!;
@@ -147,23 +153,21 @@ export class VuMeter {
 
   private startLoop(): void {
     const tick = (): void => {
-      let targetAngle = -44;
+      let targetAngle = -42;
       let isPeaking = false;
 
       if (this.isPowered) {
         const level = this.audioEngine.getOutputLevel();
         if (level < 0.0012) {
-          targetAngle = -40.5; // Idle powered resting floor
+          targetAngle = -38.5;
         } else {
           const db = 20 * Math.log10(Math.max(0.0005, level * 3.1));
-          // Map [-26 dB .. +3.5 dB] -> [-40.5 deg .. +40.5 deg]
           const norm = Math.max(0, Math.min(1, (db + 26) / 29.5));
-          targetAngle = -40.5 + norm * 81;
+          targetAngle = -38.5 + norm * 78;
           isPeaking = db > -1.2;
         }
       }
 
-      // Realistic moving-coil ballistics: fast attack, damped mechanical decay
       const coeff = targetAngle > this.currentAngle ? 0.36 : 0.085;
       this.currentAngle += (targetAngle - this.currentAngle) * coeff;
 

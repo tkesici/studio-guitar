@@ -8,14 +8,14 @@ import { RackControls } from './ui/RackControls';
 
 function loadInitialTheme(): StudioTheme {
   try {
-    const saved = localStorage.getItem('studio-guitar-theme');
-    if (saved === 'plexi' || saved === 'silverface' || saved === 'archetype') {
+    const saved = localStorage.getItem('studio-guitar-skin-v2');
+    if (saved === 'silverface' || saved === 'plexi' || saved === 'archetype') {
       return saved;
     }
   } catch {
     // Ignore storage restrictions
   }
-  return 'plexi'; // Default to Concept 3: British Plexi Gold & Cherry Burst
+  return 'silverface'; // Default to Boutique Audio Labs Silverface & Sunburst reference
 }
 
 const state: StudioState = {

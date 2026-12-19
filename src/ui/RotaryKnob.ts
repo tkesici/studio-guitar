@@ -20,7 +20,8 @@ export class RotaryKnob {
   private defaultValue: number;
 
   private rootEl!: HTMLDivElement;
-  private rotorEl!: SVGGElement;
+  private skirtRotorEl!: HTMLDivElement;
+  private pointerRotorEl!: HTMLDivElement;
   private readoutEl!: HTMLSpanElement;
   private readoutTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -73,18 +74,18 @@ export class RotaryKnob {
     this.rootEl.className = 'hw-knob-unit';
     this.rootEl.id = `knob-${uid}`;
 
-    // Build 0..10 scale ticks & numbers around the dial (-135deg to +135deg, where 0deg is straight UP 12 o'clock)
+    // Precision radial tick arc (-135deg to +135deg, 28 ticks just like Boutique Audio Labs hardware)
     let ticksSvg = '';
-    const cx = 56;
-    const cy = 56;
-    const totalSubTicks = 20;
-    for (let i = 0; i <= totalSubTicks; i++) {
-      const ratio = i / totalSubTicks;
+    const cx = 50;
+    const cy = 50;
+    const totalTicks = 28;
+    for (let i = 0; i <= totalTicks; i++) {
+      const ratio = i / totalTicks;
       const deg = MIN_ANGLE + ratio * (MAX_ANGLE - MIN_ANGLE);
       const rad = ((deg - 90) * Math.PI) / 180;
-      const isMajor = i % 2 === 0;
-      const rInner = isMajor ? 37.5 : 39;
-      const rOuter = isMajor ? 42.5 : 41.5;
+      const isMajor = i % 4 === 0;
+      const rInner = isMajor ? 36.2 : 37.8;
+      const rOuter = isMajor ? 43.2 : 41.8;
       const x1 = (cx + Math.cos(rad) * rInner).toFixed(2);
       const y1 = (cy + Math.sin(rad) * rInner).toFixed(2);
       const x2 = (cx + Math.cos(rad) * rOuter).toFixed(2);
@@ -93,27 +94,6 @@ export class RotaryKnob {
       ticksSvg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="knob-tick ${
         isMajor ? 'knob-tick-major' : 'knob-tick-minor'
       }" />`;
-
-      if (isMajor) {
-        const dialNum = i / 2; // 0..10
-        const rText = 49.2;
-        const tx = (cx + Math.cos(rad) * rText).toFixed(2);
-        const ty = (cy + Math.sin(rad) * rText + 2.4).toFixed(2);
-        ticksSvg += `<text x="${tx}" y="${ty}" text-anchor="middle" class="knob-scale-num">${dialNum}</text>`;
-      }
-    }
-
-    // Build fine knurling ridges on the rotating skirt
-    let knurlSvg = '';
-    const knurlCount = 24;
-    for (let k = 0; k < knurlCount; k++) {
-      const kDeg = (k / knurlCount) * 360;
-      const kRad = ((kDeg - 90) * Math.PI) / 180;
-      const kx1 = (cx + Math.cos(kRad) * 29.5).toFixed(2);
-      const ky1 = (cy + Math.sin(kRad) * 29.5).toFixed(2);
-      const kx2 = (cx + Math.cos(kRad) * 33.8).toFixed(2);
-      const ky2 = (cy + Math.sin(kRad) * 33.8).toFixed(2);
-      knurlSvg += `<line x1="${kx1}" y1="${ky1}" x2="${kx2}" y2="${ky2}" class="knob-knurl-tooth" />`;
     }
 
     this.rootEl.innerHTML = `
@@ -125,79 +105,30 @@ export class RotaryKnob {
         aria-valuemin="${this.opts.min}"
         aria-valuemax="${this.opts.max}"
         aria-valuenow="${this.value}"
-        title="${this.opts.label} — Drag up/down or scroll. Double-click to reset."
+        title="${this.opts.label} — Drag vertically or scroll. Double-click to reset."
       >
-        <svg viewBox="0 0 112 112" class="w-full h-full overflow-visible select-none">
-          <defs>
-            <filter id="knobShadow-${uid}" x="-25%" y="-25%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#000000" flood-opacity="0.68" />
-              <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#000000" flood-opacity="0.85" />
-            </filter>
-            <linearGradient id="knobSkirtGrad-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="var(--knob-skirt-hi)" />
-              <stop offset="50%" stop-color="var(--knob-skirt-mid)" />
-              <stop offset="100%" stop-color="var(--knob-skirt-lo)" />
-            </linearGradient>
-            <linearGradient id="knobCapGrad-${uid}" x1="15%" y1="5%" x2="85%" y2="95%">
-              <stop offset="0%" stop-color="var(--knob-cap-hi)" />
-              <stop offset="48%" stop-color="var(--knob-cap-mid)" />
-              <stop offset="100%" stop-color="var(--knob-cap-lo)" />
-            </linearGradient>
-            <linearGradient id="knobSpecGrad-${uid}" x1="50%" y1="0%" x2="50%" y2="100%">
-              <stop offset="0%" stop-color="rgba(255,255,255,0.34)" />
-              <stop offset="38%" stop-color="rgba(255,255,255,0.03)" />
-              <stop offset="100%" stop-color="rgba(0,0,0,0.22)" />
-            </linearGradient>
-          </defs>
-
-          <!-- Static faceplate scale ticks & 0..10 markings -->
-          <g class="knob-ticks-layer">
-            ${ticksSvg}
-          </g>
-
-          <!-- Static 3D Base Shadow & Outer Skirt -->
-          <g filter="url(#knobShadow-${uid})">
-            <circle cx="56" cy="56" r="34.2" fill="url(#knobSkirtGrad-${uid})" stroke="var(--knob-skirt-rim)" stroke-width="1.2" />
-          </g>
-
-          <!-- Rotating Knurl + Pointer Group -->
-          <g class="knob-rotor" style="transform-origin: 56px 56px;">
-            ${knurlSvg}
-            <!-- Chamfered Metallic Ring -->
-            <circle cx="56" cy="56" r="24.5" fill="none" stroke="var(--knob-ring-color)" stroke-width="1.8" opacity="0.92" />
-            <!-- Center Cap Base -->
-            <circle cx="56" cy="56" r="22.8" fill="url(#knobCapGrad-${uid})" />
-            <!-- Pointer Indicator Line -->
-            <line
-              x1="56"
-              y1="50"
-              x2="56"
-              y2="34.2"
-              stroke="var(--knob-pointer-color)"
-              stroke-width="2.7"
-              stroke-linecap="round"
-            />
-            <line
-              x1="56"
-              y1="33.2"
-              x2="56"
-              y2="24.5"
-              stroke="var(--knob-pointer-tip)"
-              stroke-width="2.3"
-              stroke-linecap="round"
-            />
-          </g>
-
-          <!-- Static Top-Down Specular Sheen (does not rotate so lighting feels physically real) -->
-          <circle cx="56" cy="56" r="22.8" fill="url(#knobSpecGrad-${uid})" pointer-events="none" />
-          <circle cx="56" cy="56" r="22.8" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.7" pointer-events="none" />
+        <!-- Crisp SVG Radial Faceplate Ticks -->
+        <svg viewBox="0 0 100 100" class="absolute inset-0 w-full h-full pointer-events-none select-none">
+          ${ticksSvg}
         </svg>
+
+        <!-- 3D Physical Knob Body (world-space drop shadow stays fixed while skirt & pointer rotate) -->
+        <div class="knob-3d-body">
+          <div class="knob-fluted-skirt"></div>
+          <div class="knob-spun-cap">
+            <div class="knob-pointer-rotor">
+              <span class="knob-pointer-mark"></span>
+            </div>
+          </div>
+        </div>
+
         <span class="hw-knob-readout" aria-live="off"></span>
       </div>
       <div class="hw-knob-label">${this.opts.label}</div>
     `;
 
-    this.rotorEl = this.rootEl.querySelector<SVGGElement>('.knob-rotor')!;
+    this.skirtRotorEl = this.rootEl.querySelector<HTMLDivElement>('.knob-fluted-skirt')!;
+    this.pointerRotorEl = this.rootEl.querySelector<HTMLDivElement>('.knob-pointer-rotor')!;
     this.readoutEl = this.rootEl.querySelector<HTMLSpanElement>('.hw-knob-readout')!;
     this.opts.container.appendChild(this.rootEl);
   }
@@ -298,7 +229,9 @@ export class RotaryKnob {
 
   private updateVisual(flashReadout: boolean): void {
     const angle = this.valueToAngle(this.value);
-    this.rotorEl.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+    const rot = `rotate(${angle.toFixed(2)}deg)`;
+    this.skirtRotorEl.style.transform = rot;
+    this.pointerRotorEl.style.transform = rot;
     this.readoutEl.textContent = this.opts.formatValue(this.value);
 
     const dial = this.rootEl.querySelector<HTMLDivElement>('.hw-knob-dial');

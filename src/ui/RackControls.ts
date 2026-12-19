@@ -12,8 +12,8 @@ import { VuMeter } from './VuMeter';
 type KnobParamKey = 'gain' | 'tone' | 'reverb' | 'delayTime' | 'delayMix' | 'master';
 
 const THEME_BADGES: Record<StudioTheme, string> = {
-  plexi: 'CUSTOM PLEXI 100',
   silverface: 'BOUTIQUE AUDIO LABS',
+  plexi: 'CUSTOM PLEXI 100',
   archetype: 'ARCHETYPE STUDIO',
 };
 
@@ -101,7 +101,7 @@ export class RackControls {
     });
 
     try {
-      localStorage.setItem('studio-guitar-theme', theme);
+      localStorage.setItem('studio-guitar-skin-v2', theme);
     } catch {
       // Ignore storage restrictions
     }
@@ -149,14 +149,14 @@ export class RackControls {
       },
       {
         key: 'delayTime',
-        label: 'DELAY',
+        label: 'DELAY TIME',
         min: 60,
         max: 750,
         format: (v) => `${v} ms`,
       },
       {
         key: 'delayMix',
-        label: 'MIX',
+        label: 'DELAY MIX',
         min: 0,
         max: 80,
         format: (v) => `${v}%`,
@@ -429,26 +429,30 @@ export class RackControls {
 
   private bindLooperControls(): void {
     this.looper.setOnUpdate((snapshot: LooperSnapshot) => {
-      const led = document.getElementById('ledLooper');
+      const ledRec = document.getElementById('ledLooper');
+      const ledPlay = document.getElementById('ledLoopPlay');
       const status = document.getElementById('looperStatus');
       const lblRec = document.getElementById('lblLoopRec');
       const lblPlay = document.getElementById('lblLoopPlay');
 
       if (snapshot.isRecording) {
-        if (led) led.className = 'hw-pin-led on-red';
+        if (ledRec) ledRec.className = 'hw-pin-led on-red';
+        if (ledPlay) ledPlay.className = 'hw-pin-led';
         if (status) status.textContent = `REC · ${snapshot.eventCount} NOTES`;
-        if (lblRec) lblRec.textContent = 'STOP';
-        if (lblPlay) lblPlay.textContent = 'LOOP';
+        if (lblRec) lblRec.textContent = 'Stop';
+        if (lblPlay) lblPlay.textContent = 'Loop';
       } else if (snapshot.isPlaying) {
-        if (led) led.className = 'hw-pin-led on-emerald';
+        if (ledRec) ledRec.className = 'hw-pin-led';
+        if (ledPlay) ledPlay.className = 'hw-pin-led on-emerald';
         if (status) status.textContent = `LOOP · ${(snapshot.duration / 1000).toFixed(1)}s`;
-        if (lblRec) lblRec.textContent = 'REC';
-        if (lblPlay) lblPlay.textContent = 'STOP';
+        if (lblRec) lblRec.textContent = 'Rec';
+        if (lblPlay) lblPlay.textContent = 'Stop';
       } else {
-        if (led) led.className = 'hw-pin-led';
+        if (ledRec) ledRec.className = 'hw-pin-led';
+        if (ledPlay) ledPlay.className = 'hw-pin-led';
         if (status) status.textContent = `IDLE · ${snapshot.eventCount} NOTES`;
-        if (lblRec) lblRec.textContent = 'REC';
-        if (lblPlay) lblPlay.textContent = 'LOOP';
+        if (lblRec) lblRec.textContent = 'Rec';
+        if (lblPlay) lblPlay.textContent = 'Loop';
       }
     });
 
